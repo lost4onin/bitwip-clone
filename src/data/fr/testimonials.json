@@ -5,6 +5,7 @@
   "next": "Témoignage suivant",
   "carouselLabel": "Témoignages clients",
   "slideLabel": "{index} sur {total}",
+  "goTo": "Afficher le témoignage {index} sur {total}",
   "tickerLabel": "Quelques équipes avec qui nous avons travaillé",
   "items": [
     { "quote": "Orbe n'a pas seulement livré une app : ils ont changé la façon dont notre équipe produit travaille. Les ouvertures de compte ont doublé dès le premier trimestre.", "name": "Camille Arnaud", "role": "Head of Product, Ostra Bank" },

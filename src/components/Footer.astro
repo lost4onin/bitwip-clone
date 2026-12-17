@@ -67,7 +67,14 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <p class="footer-wordmark" aria-hidden="true">orbe<span>.</span></p>
+    <!-- Letters rise one by one as the footer comes into view (see .split). -->
+    <p class="footer-wordmark split" aria-hidden="true" data-reveal>
+      {
+        [...'orbe.'].map((letter, i) => (
+          <span class="word"><span class:list={{ 'wordmark-dot': letter === '.' }} style={`--w:${i}`}>{letter}</span></span>
+        ))
+      }
+    </p>
 
     <div class="footer-bottom">
       <p>© {year} Orbe Studio — {footer.legal}</p>
@@ -167,9 +174,18 @@ const year = new Date().getFullYear();
     margin-left: -0.04em;
     color: var(--fg);
     user-select: none;
+    white-space: nowrap;
+    /* Letters start just below their mask (see .split) */
+    --rise: 120%;
   }
 
-  .footer-wordmark span {
+  /* "orbe." has no descenders, so the mask stops at the baseline and the
+     rising letters never spill over the footer text below. */
+  .footer-wordmark :global(.word) {
+    clip-path: inset(-0.3em -0.1em -0.04em -0.1em);
+  }
+
+  .wordmark-dot {
     color: var(--accent-text);
   }
 

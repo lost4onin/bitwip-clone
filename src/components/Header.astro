@@ -34,9 +34,9 @@ const { nav } = site;
                 hreflang={l}
                 lang={l}
                 aria-current={l === locale ? 'true' : undefined}
-                aria-label={localeMeta[l].label}
               >
-                {l.toUpperCase()}
+                {/* Visible code first, so voice control ("click EN") matches the name. */}
+                {l.toUpperCase()}<span class="visually-hidden">, {localeMeta[l].label}</span>
               </a>
             </li>
           ))

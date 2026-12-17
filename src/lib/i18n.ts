@@ -89,6 +89,11 @@ export function emphasize(text: string, { split = false } = {}): string {
   return words.map((word, i) => `<span class="word"><span style="--w:${i}">${word}</span></span>`).join(' ');
 }
 
+/** CSS view-transition name shared by a news card and its article page. */
+export function newsTransitionName(slug: string): string {
+  return `news-${slug.replace(/[^\w-]/g, '-')}`;
+}
+
 /** Replace `{name}` placeholders in a UI string. */
 export function format(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));

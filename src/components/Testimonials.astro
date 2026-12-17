@@ -44,7 +44,8 @@ const initials = (name: string) =>
             >
               <figure>
                 <blockquote class="quote">
-                  <p>{item.quote}</p>
+                  {/* Words are wrapped so each quote can rise in word by word. */}
+                  <p class="split" set:html={emphasize(item.quote, { split: true })} />
                 </blockquote>
                 <figcaption class="author">
                   <span class="avatar" aria-hidden="true">
@@ -67,6 +68,19 @@ const initials = (name: string) =>
           <span class="counter-sep">/</span>
           <span>{pad(total)}</span>
         </p>
+        <div class="segments">
+          {
+            testimonials.items.map((_, i) => (
+              <button
+                type="button"
+                class="segment"
+                data-carousel-goto={i}
+                aria-label={format(testimonials.goTo, { index: i + 1, total })}
+                aria-current={i === 0 ? 'true' : undefined}
+              />
+            ))
+          }
+        </div>
         <div class="buttons">
           <button type="button" class="icon-btn" data-carousel-prev aria-label={testimonials.previous}>
             <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
@@ -198,6 +212,73 @@ const initials = (name: string) =>
     display: flex;
     gap: 0.75rem;
   }
+
+  /* Segmented progress: one bar per quote, the current one filled. */
+  .segments {
+    display: flex;
+    flex: 1;
+    gap: 0.4rem;
+    max-width: 22rem;
+    margin-inline: auto;
+  }
+
+  .segment {
+    position: relative;
+    flex: 1;
+    height: 1.75rem;
+  }
+
+  .segment::before,
+  .segment::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  .segment::after {
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .segment[aria-current='true']::after {
+    transform: scaleX(1);
+  }
+
+  .segment:hover::before {
+    background: var(--fg-muted);
+  }
+
+  @media (max-width: 30em) {
+    .segments {
+      display: none;
+    }
+  }
+
+  /* Quote words rise in when their slide becomes current (and the
+     carousel has scrolled into view). On leave they reset only after the
+     slide has faded out, so the outgoing quote never blinks away. */
+  :global(.js) .quote .split :global(.word > span) {
+    translate: 0 115%;
+    transition: translate 0s linear var(--dur);
+  }
+
+  :global(.js) .carousel:global(.is-visible) .slide.is-active .quote .split :global(.word > span) {
+    translate: 0 0;
+    transition: translate 900ms var(--ease-out);
+    transition-delay: calc(150ms + var(--w, 0) * 22ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .quote .split :global(.word > span) {
+      translate: none;
+    }
+  }
 </style>
 
 <script>
@@ -208,6 +289,7 @@ const initials = (name: string) =>
     const current = carousel.querySelector<HTMLElement>('[data-carousel-current]')!;
     const controls = carousel.querySelector<HTMLElement>('[data-carousel-controls]')!;
     const prev = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]')!;
+    const segments = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-goto]'));
     const next = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]')!;
     let index = 0;
 
@@ -215,7 +297,13 @@ const initials = (name: string) =>
       index = (i + slides.length) % slides.length;
       slides.forEach((slide, n) => slide.classList.toggle('is-active', n === index));
       current.textContent = String(index + 1).padStart(2, '0');
+      segments.forEach((segment, n) => {
+        if (n === index) segment.setAttribute('aria-current', 'true');
+        else segment.removeAttribute('aria-current');
+      });
     };
+
+    segments.forEach((segment, n) => segment.addEventListener('click', () => show(n)));
 
     prev.addEventListener('click', () => show(index - 1));
     next.addEventListener('click', () => show(index + 1));

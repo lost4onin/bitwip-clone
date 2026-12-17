@@ -5,6 +5,7 @@
   "next": "Next testimonial",
   "carouselLabel": "Client testimonials",
   "slideLabel": "{index} of {total}",
+  "goTo": "Show testimonial {index} of {total}",
   "tickerLabel": "Some of the teams we've worked with",
   "items": [
     { "quote": "Orbe didn't just ship an app — they changed how our product team works. Account openings doubled in the first quarter.", "name": "Camille Arnaud", "role": "Head of Product, Ostra Bank" },

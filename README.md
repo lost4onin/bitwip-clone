@@ -13,13 +13,14 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Scroll rows**: bands of large type and photos that slide sideways in opposite directions as you scroll
 - **Services**: four disciplines with bullet lists; with a mouse, a photo follows the pointer over the list
 - **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`)
-- **Testimonials**: an accessible "01 / 05" carousel and a scrolling client logo ticker
+- **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a scrolling client logo ticker
 - **News**: Markdown articles with their own localised pages
 - **FAQ**: an accordion built on native `<details>`
 - **English and French** at `/en/` and `/fr/` (the root redirects by browser language)
 - **Dark and light themes**, remembered across visits
 - **Scroll-linked motion**: images zoom out and drift as they pass, and the hero zooms out as you leave it. A small engine (`src/scripts/scroll.ts`) gives every `data-scroll` element a `--progress` value from 0 to 1, and CSS does the rest
-- **Reveals and small interactions**: section titles rise word by word, photos are uncovered as they scroll in, a reading-progress line fills under the header, and the main buttons lean toward the cursor (`data-magnetic`). All of it switches off with reduced motion
+- **Reveals and small interactions**: section titles rise word by word, photos are uncovered as they scroll in, a reading-progress line fills under the header, the main buttons lean toward the cursor (`data-magnetic`), and the footer wordmark rises letter by letter. All of it switches off with reduced motion
+- **Page transitions**: native cross-document view transitions; a news card's photo morphs into the article's header image and back
 - **SEO**: canonical URLs, hreflang, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt`
 - **Accessibility**: skip link, keyboard support, `prefers-reduced-motion` support, no axe violations
 

@@ -395,7 +395,7 @@ main > .section .section-head > .eyebrow::after {
 }
 
 .js .split[data-reveal] .word > span {
-  translate: 0 135%;
+  translate: 0 var(--rise, 135%);
   transition: translate 1.1s var(--ease-out);
   transition-delay: calc(var(--w, 0) * 55ms);
 }
@@ -426,6 +426,47 @@ main > .section .section-head > .eyebrow::after {
     scale: calc(1.3 - var(--progress, 0.5) * 0.2);
     translate: 0 calc((0.5 - var(--progress, 0.5)) * 8%);
     will-change: scale, translate;
+  }
+}
+
+/* ---------- Page transitions ----------
+   Native cross-document view transitions (no JS, ignored by browsers that
+   lack them). Pages cross-fade with a small lift, the header stays put, and
+   a news card's photo morphs into the article's header image because both
+   carry the same view-transition-name (see newsTransitionName()). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 650ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-old(root) {
+    animation: 250ms ease both vt-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 600ms var(--ease-out) 80ms both vt-lift-in;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-lift-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
   }
 }
 
