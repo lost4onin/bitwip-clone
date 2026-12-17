@@ -15,7 +15,7 @@ const numberFormat = new Intl.NumberFormat(localeMeta[locale].htmlLang);
     <div class="section-head">
       <p class="eyebrow" data-reveal>{about.label}</p>
       <div class="about-intro">
-        <h2 class="h2" id="about-title" data-reveal set:html={emphasize(about.title)} />
+        <h2 class="h2 split" id="about-title" data-reveal set:html={emphasize(about.title, { split: true })} />
         <p class="about-body muted" data-reveal style="--reveal-delay:1">{about.body}</p>
       </div>
     </div>

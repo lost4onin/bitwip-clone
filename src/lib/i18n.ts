@@ -57,10 +57,36 @@ export async function getNews(locale: Locale) {
 /**
  * Escape a UI string for HTML and set any `*marked words*` in the italic
  * serif, e.g. "Selected *case studies*." Use with Astro's `set:html`.
+ *
+ * With `split`, every word is also wrapped as
+ * `<span class="word"><span style="--w:n">word</span></span>` so CSS can
+ * reveal the words one by one (see `.split` in global.css).
  */
-export function emphasize(text: string): string {
-  const escaped = text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  return escaped.replace(/\*([^*]+)\*/g, '<em class="serif">$1</em>');
+export function emphasize(text: string, { split = false } = {}): string {
+  const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  // "Selected *case studies*." -> ["Selected ", "case studies", "."]: odd indexes are marked.
+  const parts = text.split('*');
+
+  if (!split) {
+    return parts.map((part, i) => (i % 2 ? `<em class="serif">${escape(part)}</em>` : escape(part))).join('');
+  }
+
+  // A word is a run of non-space characters, even across a marker, so
+  // trailing punctuation ("studies*.") stays attached to its word.
+  const words: string[] = [];
+  let current = '';
+  parts.forEach((part, i) => {
+    part.split(' ').forEach((chunk, n) => {
+      if (n > 0 && current) {
+        words.push(current);
+        current = '';
+      }
+      if (chunk) current += i % 2 ? `<em class="serif">${escape(chunk)}</em>` : escape(chunk);
+    });
+  });
+  if (current) words.push(current);
+
+  return words.map((word, i) => `<span class="word"><span style="--w:${i}">${word}</span></span>`).join(' ');
 }
 
 /** Replace `{name}` placeholders in a UI string. */

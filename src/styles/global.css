@@ -281,6 +281,7 @@ main > .section .section-head > .eyebrow::after {
   line-height: 1;
   transition:
     transform var(--dur-fast) var(--ease-out),
+    translate var(--dur) var(--ease-out),
     background-color var(--dur-fast) ease,
     box-shadow var(--dur) var(--ease-out);
 }
@@ -375,6 +376,45 @@ main > .section .section-head > .eyebrow::after {
   transform: none;
 }
 
+/* Split titles: instead of fading as a block, each word rises out of its
+   own mask. `emphasize(text, { split: true })` writes the word spans. The
+   clip leaves room for descenders and italic overhangs, and words start
+   far enough down to sit fully outside it. */
+.split .word {
+  display: inline-block;
+  clip-path: inset(-0.2em -0.2em -0.28em -0.2em);
+}
+
+.split .word > span {
+  display: inline-block;
+}
+
+.js .split[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+.js .split[data-reveal] .word > span {
+  translate: 0 135%;
+  transition: translate 1.1s var(--ease-out);
+  transition-delay: calc(var(--w, 0) * 55ms);
+}
+
+.js .split[data-reveal].is-visible .word > span {
+  translate: 0 0;
+}
+
+/* Photos are uncovered from the bottom as their card reveals. */
+.js [data-reveal] :is(.card-media, .news-media, .gallery-frame) {
+  clip-path: inset(35% 0 0 0 round var(--radius));
+  transition: clip-path 1.3s var(--ease-out);
+  transition-delay: calc(var(--reveal-delay, 0) * 90ms);
+}
+
+.js [data-reveal].is-visible :is(.card-media, .news-media, .gallery-frame) {
+  clip-path: inset(0 0 0 0 round var(--radius));
+}
+
 /* ---------- Scroll zoom ----------
    A `.scroll-zoom` frame (or any ancestor) with `data-scroll` gets a
    --progress value; its image starts zoomed in and eases out while drifting
@@ -407,5 +447,13 @@ main > .section .section-head > .eyebrow::after {
   .js [data-reveal] {
     opacity: 1;
     transform: none;
+  }
+
+  .js .split[data-reveal] .word > span {
+    translate: none;
+  }
+
+  .js [data-reveal] :is(.card-media, .news-media, .gallery-frame) {
+    clip-path: none;
   }
 }

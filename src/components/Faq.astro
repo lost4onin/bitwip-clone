@@ -13,7 +13,7 @@ const { faq } = getContent(locale);
   <div class="container">
     <div class="section-head">
       <p class="eyebrow" data-reveal>{faq.label}</p>
-      <h2 class="h2" id="faq-title" data-reveal set:html={emphasize(faq.title)} />
+      <h2 class="h2 split" id="faq-title" data-reveal set:html={emphasize(faq.title, { split: true })} />
     </div>
 
     <!--

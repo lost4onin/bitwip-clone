@@ -14,7 +14,7 @@ const articles = (await getNews(locale)).slice(0, 3);
   <div class="container">
     <div class="section-head">
       <p class="eyebrow" data-reveal>{news.label}</p>
-      <h2 class="h2" id="news-title" data-reveal set:html={emphasize(news.title)} />
+      <h2 class="h2 split" id="news-title" data-reveal set:html={emphasize(news.title, { split: true })} />
     </div>
 
     <ul class="news-grid" role="list">
