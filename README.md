@@ -50,6 +50,8 @@ All copy lives in plain files. Each language has its own copy, and the two must 
 | Logo ticker clients | `src/data/shared/clients.json` |
 | News articles | `src/content/news/{en,fr}/*.md` |
 
+**Italic accent words:** wrap words in asterisks in a section title or the footer headline to set them in the italic serif, e.g. `"Selected *case studies*."`. Other strings show asterisks as typed.
+
 **Adding a news article:** create one Markdown file per language. Give both files the same `key` in their frontmatter so they link to each other in the language switcher and hreflang tags. The frontmatter is validated by `src/content.config.ts`.
 
 **Adding an industry filter:** add the label under `industries` in both `work.json` files, then use that key as the `industry` of a project.

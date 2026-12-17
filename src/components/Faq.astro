@@ -1,5 +1,5 @@
 ---
-import { getContent, type Locale } from '../lib/i18n';
+import { emphasize, getContent, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -13,7 +13,7 @@ const { faq } = getContent(locale);
   <div class="container">
     <div class="section-head">
       <p class="eyebrow" data-reveal>{faq.label}</p>
-      <h2 class="h2" id="faq-title" data-reveal>{faq.title}</h2>
+      <h2 class="h2" id="faq-title" data-reveal set:html={emphasize(faq.title)} />
     </div>
 
     <!--

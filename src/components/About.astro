@@ -1,5 +1,5 @@
 ---
-import { getContent, localeMeta, type Locale } from '../lib/i18n';
+import { emphasize, getContent, localeMeta, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -15,7 +15,7 @@ const numberFormat = new Intl.NumberFormat(localeMeta[locale].htmlLang);
     <div class="section-head">
       <p class="eyebrow" data-reveal>{about.label}</p>
       <div class="about-intro">
-        <h2 class="h2" id="about-title" data-reveal>{about.title}</h2>
+        <h2 class="h2" id="about-title" data-reveal set:html={emphasize(about.title)} />
         <p class="about-body muted" data-reveal style="--reveal-delay:1">{about.body}</p>
       </div>
     </div>

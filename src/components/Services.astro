@@ -1,5 +1,5 @@
 ---
-import { getContent, type Locale } from '../lib/i18n';
+import { emphasize, getContent, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -13,7 +13,7 @@ const { services } = getContent(locale);
   <div class="container">
     <div class="section-head">
       <p class="eyebrow" data-reveal>{services.label}</p>
-      <h2 class="h2" id="services-title" data-reveal>{services.title}</h2>
+      <h2 class="h2" id="services-title" data-reveal set:html={emphasize(services.title)} />
     </div>
 
     <ol class="service-list" role="list">
@@ -91,12 +91,15 @@ const { services } = getContent(locale);
   .service-title {
     font-size: clamp(2.25rem, 1rem + 4.5vw, 5.5rem);
     letter-spacing: -0.045em;
-    transition: transform var(--dur) var(--ease-out);
+    transition:
+      transform var(--dur) var(--ease-out),
+      color var(--dur-fast) ease;
   }
 
   @media (hover: hover) {
     .service:hover .service-title {
       transform: translateX(0.75rem);
+      color: var(--accent-text);
     }
   }
 

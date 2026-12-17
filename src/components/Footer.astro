@@ -1,5 +1,5 @@
 ---
-import { getContent, type Locale } from '../lib/i18n';
+import { emphasize, getContent, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -14,9 +14,9 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer" id="contact" aria-labelledby="footer-title">
-  <div class="container">
+  <div class="container footer-container">
     <div class="footer-cta" data-reveal>
-      <h2 class="footer-title" id="footer-title">{footer.headline}</h2>
+      <h2 class="footer-title" id="footer-title" set:html={emphasize(footer.headline)} />
       <a class="btn footer-btn" href={`mailto:${footer.email}`}>
         {footer.cta}
         <svg class="arrow" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
@@ -79,6 +79,8 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
+    /* The huge wordmark glyph box would otherwise extend the page */
+    overflow: clip;
     padding-top: var(--section-space);
     border-top: 1px solid var(--line);
     background: var(--bg-elev);
@@ -99,11 +101,17 @@ const year = new Date().getFullYear();
 
   .footer-title {
     max-width: 12ch;
-    font-size: var(--fs-h2);
+    font-size: clamp(3rem, 1.2rem + 6.5vw, 8rem);
+  }
+
+  .footer-title :global(.serif) {
+    color: var(--accent-text);
   }
 
   .footer-btn {
     font-size: var(--fs-lg);
+    padding: 1.4em 2.2em;
+    justify-self: start;
   }
 
   .footer-grid {
@@ -144,9 +152,15 @@ const year = new Date().getFullYear();
     gap: 0.4rem;
   }
 
-  /* Oversized wordmark, cropped by the page edge */
+  /* Oversized wordmark that spans the full container width */
+  .footer-container {
+    container-type: inline-size;
+  }
+
   .footer-wordmark {
-    font-size: clamp(6rem, 2rem + 22vw, 26rem);
+    margin-top: clamp(1rem, 3vw, 3rem);
+    /* "orbe." is about 2em wide, so ~49% of the width fills the row */
+    font-size: 49cqi;
     font-weight: 600;
     line-height: 0.75;
     letter-spacing: -0.07em;

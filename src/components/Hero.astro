@@ -67,11 +67,40 @@ const afterRest = afterWords.join(' ');
 
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: flex-end;
     /* Leave room for the office clocks to peek in below the fold */
     min-height: calc(100svh - 7.5rem);
     padding-block: 8rem clamp(2.5rem, 5vw, 4rem);
+  }
+
+  /* A soft accent glow fills the open space beside the headline. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -20%;
+    right: -15%;
+    width: min(70rem, 90vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow), transparent 70%);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero::before {
+      animation: glow-drift 14s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes glow-drift {
+    to {
+      translate: -8% 6%;
+      scale: 1.12;
+    }
   }
 
   .hero-title {

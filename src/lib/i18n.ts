@@ -54,6 +54,15 @@ export async function getNews(locale: Locale) {
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
+/**
+ * Escape a UI string for HTML and set any `*marked words*` in the italic
+ * serif, e.g. "Selected *case studies*." Use with Astro's `set:html`.
+ */
+export function emphasize(text: string): string {
+  const escaped = text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  return escaped.replace(/\*([^*]+)\*/g, '<em class="serif">$1</em>');
+}
+
 /** Replace `{name}` placeholders in a UI string. */
 export function format(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));

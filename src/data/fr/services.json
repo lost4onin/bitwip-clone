@@ -1,6 +1,6 @@
 {
   "label": "Expertises",
-  "title": "Quatre disciplines, une seule équipe.",
+  "title": "Quatre disciplines, *une seule équipe*.",
   "items": [
     { "title": "Stratégie", "description": "La clarté avant les pixels.", "points": ["Cadrage produit", "Recherche & tests utilisateurs", "Feuilles de route digitales", "Ateliers & co-conception"] },
     { "title": "Design", "description": "Des interfaces qui ont du caractère.", "points": ["Design UX & UI", "Design systems", "Motion design", "Prototypage"] },

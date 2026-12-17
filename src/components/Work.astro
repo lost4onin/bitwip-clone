@@ -1,5 +1,5 @@
 ---
-import { getContent, type Locale } from '../lib/i18n';
+import { emphasize, getContent, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -15,7 +15,7 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
   <div class="container">
     <div class="section-head">
       <p class="eyebrow" data-reveal>{work.label}</p>
-      <h2 class="h2" id="work-title" data-reveal>{work.title}</h2>
+      <h2 class="h2" id="work-title" data-reveal set:html={emphasize(work.title)} />
     </div>
 
     <!-- Filters are revealed by JS; without it every project is listed. -->
@@ -61,8 +61,9 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
               </div>
               <div class="card-body">
                 <p class="card-meta">
-                  <span class="tag">{work.industries[project.industry as keyof typeof work.industries]}</span>
+                  <span class="tag card-tag">{work.industries[project.industry as keyof typeof work.industries]}</span>
                   <span>{project.year}</span>
+                  <span class="card-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 </p>
                 <h3 class="card-title">{project.client}</h3>
                 <p class="card-challenge">
@@ -131,6 +132,13 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
   @media (min-width: 48em) {
     .work-grid {
       grid-template-columns: repeat(2, 1fr);
+      padding-bottom: clamp(3rem, 7vw, 7rem);
+    }
+
+    /* Editorial stagger: the right-hand column sits lower. Counting only
+       visible items keeps the rhythm when a filter hides some. */
+    .work-item:nth-child(even of :not([hidden])) {
+      translate: 0 clamp(3rem, 7vw, 7rem);
     }
   }
 
@@ -149,7 +157,12 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
     }
   }
 
+  .card {
+    position: relative;
+  }
+
   .card-media {
+    position: relative;
     overflow: hidden;
     border-radius: var(--radius);
     background: var(--bg-elev);
@@ -165,6 +178,35 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
 
   .card:hover .card-media img {
     transform: scale(1.04);
+  }
+
+  /* A soft shade at the top keeps the frosted tag legible on any photo. */
+  .card-media::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 35%;
+    border-radius: inherit;
+    background: linear-gradient(rgb(0 0 0 / 0.35), transparent);
+    pointer-events: none;
+  }
+
+  /* The industry tag floats on the image as a frosted pill. */
+  .card-tag {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1;
+    color: #f2f1ec;
+    background: rgb(11 11 12 / 0.35);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .card-index {
+    margin-left: auto;
+    color: var(--fg-muted);
   }
 
   .card-body {
@@ -192,8 +234,13 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
   }
 
   .card-title {
-    font-size: var(--fs-xl);
-    letter-spacing: -0.035em;
+    font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3.25rem);
+    letter-spacing: -0.045em;
+    transition: color var(--dur-fast) ease;
+  }
+
+  .card:hover .card-title {
+    color: var(--accent-text);
   }
 
   .card-challenge {

@@ -1,6 +1,6 @@
 {
   "label": "Services",
-  "title": "Four disciplines, one team.",
+  "title": "Four disciplines, *one team*.",
   "items": [
     { "title": "Strategy", "description": "Clarity before pixels.", "points": ["Product discovery", "User research & testing", "Digital roadmaps", "Workshops & co-design"] },
     { "title": "Design", "description": "Interfaces with character.", "points": ["UX & UI design", "Design systems", "Motion design", "Prototyping"] },

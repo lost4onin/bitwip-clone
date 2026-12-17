@@ -20,8 +20,8 @@
 
   /* Space */
   --gutter: clamp(1rem, 4vw, 3rem);
-  --section-space: clamp(5rem, 12vw, 11rem);
-  --radius: 0.75rem;
+  --section-space: clamp(4.5rem, 10vw, 9rem);
+  --radius: 1rem;
   --radius-pill: 999px;
   --max-width: 100rem;
 
@@ -41,6 +41,8 @@
   --accent-ink: #0b0b0c;
   --accent-text: #d4ff3f;
   --focus: #d4ff3f;
+  --glow: rgb(212 255 63 / 0.14);
+  --grain-opacity: 0.07;
   color-scheme: dark;
 }
 
@@ -54,6 +56,8 @@
   --accent-ink: #111112;
   --accent-text: #4a6400;
   --focus: #3f5600;
+  --glow: rgb(150 200 0 / 0.16);
+  --grain-opacity: 0.045;
   color-scheme: light;
 }
 
@@ -87,6 +91,18 @@ body {
   -moz-osx-font-smoothing: grayscale;
   transition: background-color var(--dur) ease, color var(--dur) ease;
   overflow-x: clip;
+}
+
+/* Film grain over the whole page: a tiny tiled SVG noise, so flat blacks
+   read as print rather than screen. Purely decorative. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 img,
@@ -205,6 +221,27 @@ p {
   font-size: var(--fs-h2);
 }
 
+/* Section titles echo the hero: one phrase in the italic serif. */
+:is(.h2, h2) .serif {
+  font-size: 1.06em;
+  line-height: 0.9;
+}
+
+/* Editorial section numbers: "• About (01)" */
+main {
+  counter-reset: section;
+}
+
+main > .section {
+  counter-increment: section;
+}
+
+main > .section .section-head > .eyebrow::after {
+  content: '(' counter(section, decimal-leading-zero) ')';
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
 .serif {
   font-family: var(--font-serif);
   font-style: italic;
@@ -242,11 +279,18 @@ p {
   font-weight: 500;
   text-decoration: none;
   line-height: 1;
-  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) ease;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    box-shadow var(--dur) var(--ease-out);
 }
 
 .btn:hover {
   transform: translateY(-2px);
+}
+
+.btn:not(.btn--ghost):hover {
+  box-shadow: 0 0.75rem 2.5rem -0.5rem var(--glow), 0 0 0 0.35rem var(--glow);
 }
 
 .btn .arrow {
