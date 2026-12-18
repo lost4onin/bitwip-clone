@@ -32,6 +32,9 @@
     "timeline": "Timeline",
     "industry": "Industry",
     "year": "Year",
-    "next": "Next project"
+    "next": "Next project",
+    "indexTitle": "All *projects*.",
+    "indexLede": "{count} projects for banks, museums, retailers, travel brands and mobility operators, from {from} to {to}.",
+    "seeAll": "See all projects"
   }
 }

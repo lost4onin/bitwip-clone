@@ -16,7 +16,14 @@ const alternates = { en: '/en/', fr: '/fr/' };
   <Header locale="en" alternates={alternates} anchorBase="/en/" />
   <main id="main" tabindex="-1" class="not-found">
     <div class="container">
-      <p class="code" aria-hidden="true">4<span>0</span>4</p>
+      <p class="code" aria-hidden="true">
+        4<svg class="orb" viewBox="0 0 100 100" data-orb>
+          <circle class="orb-ring" cx="50" cy="50" r="34"></circle>
+          <g class="orb-orbit" data-orb-orbit>
+            <circle class="orb-dot" cx="50" cy="8" r="10"></circle>
+          </g>
+        </svg>4
+      </p>
       <h1 class="h2">This page went off the grid.</h1>
       <p class="muted" lang="fr">Cette page s'est perdue en chemin.</p>
       <p class="actions">
@@ -42,11 +49,43 @@ const alternates = { en: '/en/', fr: '/fr/' };
     letter-spacing: -0.07em;
   }
 
-  .code span {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    color: var(--accent-text);
+  .code {
+    display: flex;
+    align-items: center;
+  }
+
+  /* The zero is the Orbe mark; its dot circles round to face the pointer. */
+  .orb {
+    width: 0.78em;
+    margin-inline: 0.04em 0.02em;
+    overflow: visible;
+  }
+
+  .orb-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 15;
+  }
+
+  .orb-orbit {
+    transform-origin: 50px 50px;
+    rotate: 40deg;
+  }
+
+  .orb-dot {
+    fill: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .orb-orbit {
+      animation: orb-spin 1.6s var(--ease-out) both;
+    }
+  }
+
+  @keyframes orb-spin {
+    from {
+      rotate: -320deg;
+    }
   }
 
   h1 {
@@ -65,3 +104,34 @@ const alternates = { en: '/en/', fr: '/fr/' };
     margin-top: 2.5rem;
   }
 </style>
+
+<script>
+  const orb = document.querySelector<SVGSVGElement>('[data-orb]');
+  const orbit = document.querySelector<SVGGElement>('[data-orb-orbit]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (orb && orbit && !reduceMotion.matches) {
+    let target = 40;
+    let angle = 40;
+    let frame = 0;
+
+    const tick = () => {
+      // Turn the shortest way round, easing towards the pointer.
+      const delta = ((target - angle + 540) % 360) - 180;
+      angle += delta * 0.12;
+      orbit.style.rotate = `${angle}deg`;
+      frame = Math.abs(delta) > 0.1 ? requestAnimationFrame(tick) : 0;
+    };
+
+    window.addEventListener('pointermove', (event) => {
+      const box = orb.getBoundingClientRect();
+      const dx = event.clientX - (box.left + box.width / 2);
+      const dy = event.clientY - (box.top + box.height / 2);
+      // 0deg puts the dot at the top of the ring, so measure from straight up.
+      target = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+      // Let the entrance spin finish before following.
+      orbit.getAnimations().forEach((a) => a.finish());
+      if (!frame) frame = requestAnimationFrame(tick);
+    });
+  }
+</script>

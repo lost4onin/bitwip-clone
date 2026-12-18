@@ -34,7 +34,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
   <main id="main" tabindex="-1" class="case">
     <header class="case-head container">
-      <a class="back link" href={`/${locale}/#work`}>← {labels.back}</a>
+      <a class="back link" href={`/${locale}/work/#${project.slug}`}>← {labels.back}</a>
       <p class="eyebrow">
         {industry} · {project.year} · {pad(index + 1)}/{pad(work.projects.length)}
       </p>

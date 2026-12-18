@@ -200,6 +200,11 @@ const afterRest = afterWords.join(' ');
     animation-delay: calc(100ms + var(--d, 0) * 110ms);
   }
 
+  /* After the first-visit intro, the lines rise as its curtain lifts. */
+  :global(html.has-intro) .hero-line {
+    animation-delay: calc(1550ms + var(--d, 0) * 110ms);
+  }
+
   @keyframes hero-rise {
     from {
       opacity: 0;

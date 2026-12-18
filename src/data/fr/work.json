@@ -32,6 +32,9 @@
     "timeline": "Durée",
     "industry": "Secteur",
     "year": "Année",
-    "next": "Projet suivant"
+    "next": "Projet suivant",
+    "indexTitle": "Tous nos *projets*.",
+    "indexLede": "{count} projets pour des banques, des musées, des enseignes, des marques de voyage et des opérateurs de mobilité, de {from} à {to}.",
+    "seeAll": "Voir tous les projets"
   }
 }

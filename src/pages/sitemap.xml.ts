@@ -22,7 +22,8 @@ export const GET: APIRoute = async ({ site }) => {
     });
   }
 
-  // Case studies share their slug across languages.
+  // The work index and case studies share their path across languages.
+  entries.push({ alternates: Object.fromEntries(locales.map((l) => [l, `/${l}/work/`])) });
   for (const project of getContent('en').work.projects) {
     entries.push({ alternates: Object.fromEntries(locales.map((l) => [l, `/${l}/work/${project.slug}/`])) });
   }

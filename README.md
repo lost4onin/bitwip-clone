@@ -6,6 +6,7 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 
 ## Features
 
+- **First-visit intro**: the logo draws itself while a counter runs to 100, then the panel lifts onto the hero. It plays once per session, only when arriving from another site, and never with reduced motion or without JavaScript
 - **Hero**: big headline with a looping, muted showreel set inside the text, plus a pause/play control
 - **Live office clocks**: Paris, Montréal, Tunis and Tokyo, via `Intl.DateTimeFormat` and IANA time zones
 - **Pinned showreel**: the video starts as a small window between two words and zooms to full screen as you scroll
@@ -14,6 +15,7 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Services**: four disciplines with bullet lists; with a mouse, a photo follows the pointer over the list
 - **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`). Each card opens its own case-study page
 - **Case studies**: one page per project at `/[lang]/work/[slug]/`, with the challenge, approach, outcome, key results, the client's quote and a link to the next project
+- **Work index**: every project at `/[lang]/work/` as a list of large names; on hover the others dim and the photo widens. "All work" on a case page returns to that project's row
 - **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a scrolling client logo ticker
 - **News**: Markdown articles with their own localised pages
 - **FAQ**: an accordion built on native `<details>`
@@ -22,6 +24,7 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Scroll-linked motion**: images zoom out and drift as they pass, and the hero zooms out as you leave it. A small engine (`src/scripts/scroll.ts`) gives every `data-scroll` element a `--progress` value from 0 to 1, and CSS does the rest
 - **Reveals and small interactions**: section titles rise word by word, photos are uncovered as they scroll in, a reading-progress line fills under the header, the main buttons lean toward the cursor (`data-magnetic`), and the footer wordmark rises letter by letter. All of it switches off with reduced motion
 - **Page transitions**: native cross-document view transitions. A work or news card's photo morphs into the page's header image, and back when you return. With a mouse, a "View case" / "Read article" bubble follows the pointer over cards
+- **404 page**: the zero is the Orbe ring, and its dot turns to follow the pointer
 - **SEO**: canonical URLs, hreflang, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt`
 - **Accessibility**: skip link, keyboard support, `prefers-reduced-motion` support, no axe violations
 
@@ -70,7 +73,7 @@ src/
 ├── data/         JSON content (en, fr, shared)
 ├── layouts/      BaseLayout: <head>, SEO tags, theme script, skip link
 ├── lib/i18n.ts   Locales, content loaders, formatting helpers
-├── pages/        /, /[lang]/, /[lang]/work/[slug]/, /[lang]/news/[slug]/, 404, sitemap.xml
+├── pages/        /, /[lang]/, /[lang]/work/, /[lang]/work/[slug]/, /[lang]/news/[slug]/, 404, sitemap.xml
 ├── scripts/      Shared client scripts (reveal, scroll progress, magnetic buttons, cursor)
 └── styles/       Global tokens, reset and utilities
 ```

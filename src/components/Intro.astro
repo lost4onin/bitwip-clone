@@ -1,0 +1,187 @@
+---
+/**
+ * First-visit intro: a full-screen panel draws the logo while a counter runs
+ * to 100, then lifts away like a curtain onto the hero.
+ *
+ * It plays once per browser session, and only when the visitor lands on the
+ * homepage from outside the site, without a #section in the URL and without
+ * reduced motion. Everything is CSS; the inline script below only decides
+ * whether to show it, before the first paint, by adding `has-intro` to <html>.
+ * Without JavaScript the panel never appears.
+ */
+interface Props {
+  tagline: string;
+}
+
+const { tagline } = Astro.props;
+---
+
+<script is:inline>
+  (() => {
+    try {
+      const root = document.documentElement;
+      if (sessionStorage.getItem('orbe-intro')) return;
+      if (location.hash) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (document.referrer && new URL(document.referrer).origin === location.origin) return;
+      sessionStorage.setItem('orbe-intro', '1');
+      root.classList.add('has-intro');
+    } catch {
+      /* Storage blocked: skip the intro rather than replay it on every visit. */
+    }
+  })();
+</script>
+
+<div class="intro" aria-hidden="true">
+  <svg class="intro-mark" viewBox="0 0 32 32">
+    <circle class="intro-ring" cx="16" cy="16" r="10" pathLength="1"></circle>
+    <circle class="intro-dot" cx="25" cy="7" r="3.5"></circle>
+  </svg>
+  <p class="intro-word">orbe<span>.</span>studio</p>
+  <p class="intro-tagline">{tagline}</p>
+  <p class="intro-count"></p>
+</div>
+
+<style>
+  @property --intro-n {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  .intro {
+    display: none;
+  }
+
+  :global(html.has-intro) .intro {
+    --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: grid;
+    grid-template: 1fr auto / 1fr auto;
+    gap: 1rem;
+    padding: var(--gutter);
+    background: var(--fg);
+    color: var(--bg);
+    pointer-events: none;
+    clip-path: inset(0 0 0 0);
+    animation: intro-lift 1s var(--ease-curtain) 1.35s forwards;
+  }
+
+  .intro-mark {
+    grid-area: 1 / 1 / 2 / 3;
+    place-self: center;
+    width: clamp(5rem, 14vw, 9rem);
+    overflow: visible;
+    animation: intro-mark-out 0.8s var(--ease-curtain) 1.2s forwards;
+  }
+
+  .intro-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transform: rotate(-90deg);
+    transform-origin: 16px 16px;
+    animation: intro-draw 1.05s var(--ease-out) 0.1s forwards;
+  }
+
+  .intro-dot {
+    fill: var(--accent);
+    transform-origin: 25px 7px;
+    scale: 0;
+    animation: intro-pop 0.5s var(--ease-out) 0.85s forwards;
+  }
+
+  .intro-word,
+  .intro-tagline {
+    align-self: end;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  /* The panel inverts the theme, so the dot takes the accent that reads on it. */
+  .intro-word span {
+    color: var(--accent);
+  }
+
+  :global([data-theme='dark']) .intro-word span {
+    color: #4a6400;
+  }
+
+  .intro-tagline {
+    display: none;
+  }
+
+  .intro-count {
+    grid-area: 2 / 2;
+    align-self: end;
+    font-size: clamp(3.5rem, 2rem + 8vw, 9rem);
+    font-weight: 600;
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+    counter-reset: intro var(--intro-n);
+    animation: intro-count 1.15s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+
+  .intro-count::after {
+    content: counter(intro, decimal-leading-zero);
+  }
+
+  @media (min-width: 48em) {
+    .intro {
+      grid-template-columns: 1fr 1fr auto;
+    }
+
+    .intro-mark {
+      grid-column: 1 / 4;
+    }
+
+    .intro-tagline {
+      display: block;
+      grid-area: 2 / 2;
+      color: color-mix(in srgb, var(--bg) 60%, var(--fg));
+    }
+
+    .intro-count {
+      grid-column: 3;
+    }
+  }
+
+  @keyframes intro-count {
+    to {
+      --intro-n: 100;
+    }
+  }
+
+  @keyframes intro-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes intro-pop {
+    to {
+      scale: 1;
+    }
+  }
+
+  @keyframes intro-mark-out {
+    to {
+      translate: 0 -30vh;
+      opacity: 0;
+    }
+  }
+
+  @keyframes intro-lift {
+    to {
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+    }
+  }
+</style>

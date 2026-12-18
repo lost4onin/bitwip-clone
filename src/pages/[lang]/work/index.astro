@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import { emphasize, format, getContent, locales, transitionName, type Locale } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const { work } = getContent(locale);
+const labels = work.case;
+const alternates = Object.fromEntries(locales.map((l) => [l, `/${l}/work/`]));
+const years = work.projects.map((p) => p.year);
+const lede = format(labels.indexLede, {
+  count: work.projects.length,
+  from: Math.min(...years),
+  to: Math.max(...years),
+});
+const plainTitle = labels.indexTitle.replaceAll('*', '');
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${plainTitle} — Orbe Studio`}
+  description={lede}
+  alternates={alternates}
+>
+  <!-- Case pages link back to /work/#slug: hold the first paint until the
+       list is parsed, so the page opens on that row and its photo morphs home. -->
+  <link slot="head" rel="expect" href={`#${work.projects.at(-1)!.slug}`} blocking="render" />
+  <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
+  <main id="main" tabindex="-1" class="index">
+    <header class="index-head container">
+      <p class="eyebrow">{work.label}</p>
+      <h1 class="index-title split" data-reveal set:html={emphasize(labels.indexTitle, { split: true })} />
+      <p class="index-lede" data-reveal style="--reveal-delay:2">{lede}</p>
+    </header>
+
+    <div class="container">
+      <ol class="projects" role="list" data-reveal>
+        {
+          work.projects.map((project, i) => (
+            <li class="project" id={project.slug} style={`--i:${i}`} data-vt-card data-cursor={labels.view}>
+              <a href={`/${locale}/work/${project.slug}/`}>
+                <span class="project-index" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                <span class="project-name">{project.client}</span>
+                <span class="project-meta">
+                  {work.industries[project.industry as keyof typeof work.industries]}
+                  <span aria-hidden="true"> · </span>
+                  {project.year}
+                </span>
+                <span class="project-thumb" data-vt-name={transitionName('work', project.slug)}>
+                  <img src={project.image} alt="" width="640" height="480" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </main>
+  <Footer locale={locale} />
+</BaseLayout>
+
+<style>
+  .index {
+    padding-top: 8rem;
+  }
+
+  .index-head {
+    padding-bottom: clamp(3rem, 7vw, 6rem);
+  }
+
+  .index-title {
+    margin-block: 1.5rem 2rem;
+    font-size: var(--fs-display);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  .index-lede {
+    max-width: 38ch;
+    font-size: var(--fs-lg);
+    line-height: 1.4;
+    color: var(--fg-muted);
+  }
+
+  /* ---------- Project rows ---------- */
+  .projects {
+    padding-bottom: var(--section-space);
+  }
+
+  .project {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 35vh;
+  }
+
+  .project:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project a {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'index name thumb'
+      'index meta thumb';
+    column-gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: center;
+    padding-block: clamp(1.25rem, 3vw, 2rem);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .project-index {
+    grid-area: index;
+    align-self: start;
+    padding-top: 0.6em;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+  }
+
+  .project-name {
+    grid-area: name;
+    font-size: clamp(2.25rem, 1rem + 6vw, 7.5rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    transition:
+      color var(--dur) var(--ease-out),
+      translate var(--dur) var(--ease-out);
+  }
+
+  .project-meta {
+    grid-area: meta;
+    margin-top: 0.5rem;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  .project-thumb {
+    grid-area: thumb;
+    /* Fixed height, so a row keeps its size while its photo widens on hover. */
+    width: clamp(5.5rem, 12vw, 11rem);
+    height: clamp(4.125rem, 9vw, 8.25rem);
+    overflow: hidden;
+    border-radius: calc(var(--radius) * 0.75);
+    background: var(--bg-elev);
+    transition:
+      width var(--dur-slow) var(--ease-out),
+      border-radius var(--dur-slow) var(--ease-out);
+  }
+
+  .project-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur-slow) var(--ease-out);
+  }
+
+  @media (min-width: 48em) {
+    .project a {
+      grid-template-columns: 3rem 1fr auto auto;
+      grid-template-areas: 'index name meta thumb';
+    }
+
+    .project-index {
+      align-self: center;
+      padding-top: 0;
+    }
+
+    .project-meta {
+      margin: 0;
+      text-align: right;
+    }
+  }
+
+  /* Hovering one row dims the others, slides its name and opens its photo. */
+  @media (hover: hover) and (pointer: fine) {
+    .projects:has(a:hover) .project-name {
+      color: var(--fg-muted);
+    }
+
+    .project a:hover .project-name {
+      color: var(--accent-text);
+      translate: 0.12em 0;
+    }
+
+    .project a:hover .project-thumb {
+      width: clamp(8rem, 20vw, 18rem);
+      border-radius: var(--radius);
+    }
+
+    .project a:hover .project-thumb img {
+      scale: 1.06;
+    }
+  }
+
+  .project a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: var(--radius);
+  }
+
+  /* Rows slide up one after another as the list comes into view. */
+  :global(.js) .projects[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .projects[data-reveal] .project {
+      opacity: 0;
+      translate: 0 2rem;
+      transition:
+        opacity var(--dur-slow) var(--ease-out),
+        translate var(--dur-slow) var(--ease-out);
+      transition-delay: calc(var(--i) * 70ms);
+    }
+
+    :global(.js) .projects.is-visible .project {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-name,
+    .project-thumb,
+    .project-thumb img {
+      transition: none;
+    }
+  }
+</style>
