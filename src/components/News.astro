@@ -1,5 +1,5 @@
 ---
-import { emphasize, formatDate, getContent, getNews, newsTransitionName, type Locale } from '../lib/i18n';
+import { emphasize, formatDate, getContent, getNews, transitionName, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -21,8 +21,8 @@ const articles = (await getNews(locale)).slice(0, 3);
       {
         articles.map((article, i) => (
           <li data-reveal style={`--reveal-delay:${i}`}>
-            <article class="news-card">
-              <div class="news-media scroll-zoom" data-scroll data-vt-name={newsTransitionName(article.slug)}>
+            <article class="news-card" data-vt-card data-cursor={news.readMore}>
+              <div class="news-media scroll-zoom" data-scroll data-vt-name={transitionName('news', article.slug)}>
                 <img
                   src={article.data.image}
                   alt={article.data.alt}
@@ -54,44 +54,6 @@ const articles = (await getNews(locale)).slice(0, 3);
     </ul>
   </div>
 </section>
-
-<!--
-  Page transitions: only the card being opened (or returned to) carries its
-  view-transition name; otherwise the other photos would ghost over the
-  article. Inline so the pagereveal listener exists before the first render.
--->
-<script is:inline>
-  (function () {
-    var mediaFor = function (link) {
-      return link.closest('.news-card').querySelector('[data-vt-name]');
-    };
-    var name = function (media) {
-      media.style.viewTransitionName = media.dataset.vtName;
-    };
-
-    // Opening an article: name the photo of the card that was clicked.
-    document.querySelectorAll('.news-card a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        name(mediaFor(link));
-      });
-    });
-
-    // Coming back from an article: name its card for this transition only.
-    window.addEventListener('pagereveal', function (event) {
-      var from = window.navigation && navigation.activation && navigation.activation.from;
-      if (!event.viewTransition || !from) return;
-      var link = Array.prototype.find.call(document.querySelectorAll('.news-card a'), function (a) {
-        return a.href === from.url;
-      });
-      if (!link) return;
-      var media = mediaFor(link);
-      name(media);
-      event.viewTransition.finished.finally(function () {
-        media.style.viewTransitionName = '';
-      });
-    });
-  })();
-</script>
 
 <style>
   .news-grid {

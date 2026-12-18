@@ -1,5 +1,5 @@
 ---
-import { emphasize, getContent, type Locale } from '../lib/i18n';
+import { emphasize, getContent, transitionName, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -48,8 +48,8 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
       {
         work.projects.map((project, i) => (
           <li class="work-item" data-industry={project.industry}>
-            <article class="card" data-reveal style={`--reveal-delay:${i % 2}`}>
-              <div class="card-media scroll-zoom" data-scroll>
+            <article class="card" data-reveal data-vt-card data-cursor={work.case.view} style={`--reveal-delay:${i % 2}`}>
+              <div class="card-media scroll-zoom" data-scroll data-vt-name={transitionName('work', project.slug)}>
                 <img
                   src={project.image}
                   alt={project.alt}
@@ -65,7 +65,10 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
                   <span>{project.year}</span>
                   <span class="card-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 </p>
-                <h3 class="card-title">{project.client}</h3>
+                <h3 class="card-title">
+                  {/* The stretched link makes the whole card clickable. */}
+                  <a href={`/${locale}/work/${project.slug}/`}>{project.client}</a>
+                </h3>
                 <p class="card-challenge">
                   <span class="visually-hidden">{work.challengeLabel}: </span>
                   {project.challenge}
@@ -253,6 +256,27 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
 
   .card:hover .card-title {
     color: var(--accent-text);
+  }
+
+  .card-title a {
+    text-decoration: none;
+  }
+
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: var(--radius);
+  }
+
+  .card-title a:focus-visible {
+    outline: none;
+  }
+
+  .card-title a:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
   }
 
   .card-challenge {

@@ -12,7 +12,8 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **About**: stats that count up on scroll, and a captioned photo gallery
 - **Scroll rows**: bands of large type and photos that slide sideways in opposite directions as you scroll
 - **Services**: four disciplines with bullet lists; with a mouse, a photo follows the pointer over the list
-- **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`)
+- **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`). Each card opens its own case-study page
+- **Case studies**: one page per project at `/[lang]/work/[slug]/`, with the challenge, approach, outcome, key results, the client's quote and a link to the next project
 - **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a scrolling client logo ticker
 - **News**: Markdown articles with their own localised pages
 - **FAQ**: an accordion built on native `<details>`
@@ -20,7 +21,7 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Dark and light themes**, remembered across visits
 - **Scroll-linked motion**: images zoom out and drift as they pass, and the hero zooms out as you leave it. A small engine (`src/scripts/scroll.ts`) gives every `data-scroll` element a `--progress` value from 0 to 1, and CSS does the rest
 - **Reveals and small interactions**: section titles rise word by word, photos are uncovered as they scroll in, a reading-progress line fills under the header, the main buttons lean toward the cursor (`data-magnetic`), and the footer wordmark rises letter by letter. All of it switches off with reduced motion
-- **Page transitions**: native cross-document view transitions; a news card's photo morphs into the article's header image and back
+- **Page transitions**: native cross-document view transitions. A work or news card's photo morphs into the page's header image, and back when you return. With a mouse, a "View case" / "Read article" bubble follows the pointer over cards
 - **SEO**: canonical URLs, hreflang, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt`
 - **Accessibility**: skip link, keyboard support, `prefers-reduced-motion` support, no axe violations
 
@@ -56,6 +57,8 @@ All copy lives in plain files. Each language has its own copy, and the two must 
 
 **Adding a news article:** create one Markdown file per language. Give both files the same `key` in their frontmatter so they link to each other in the language switcher and hreflang tags. The frontmatter is validated by `src/content.config.ts`.
 
+**Adding a project:** add an entry to `projects` in both `work.json` files with the same `slug`. Its case-study page and sitemap entry are generated from that entry.
+
 **Adding an industry filter:** add the label under `industries` in both `work.json` files, then use that key as the `industry` of a project.
 
 ## Project structure
@@ -67,8 +70,8 @@ src/
 ├── data/         JSON content (en, fr, shared)
 ├── layouts/      BaseLayout: <head>, SEO tags, theme script, skip link
 ├── lib/i18n.ts   Locales, content loaders, formatting helpers
-├── pages/        /, /[lang]/, /[lang]/news/[slug]/, 404, sitemap.xml
-├── scripts/      Shared client scripts (scroll reveal, scroll progress)
+├── pages/        /, /[lang]/, /[lang]/work/[slug]/, /[lang]/news/[slug]/, 404, sitemap.xml
+├── scripts/      Shared client scripts (reveal, scroll progress, magnetic buttons, cursor)
 └── styles/       Global tokens, reset and utilities
 ```
 

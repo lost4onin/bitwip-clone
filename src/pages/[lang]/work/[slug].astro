@@ -1,0 +1,402 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import { emphasize, getContent, locales, transitionName, type Locale } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    getContent(lang).work.projects.map((project, index) => ({ params: { lang, slug: project.slug }, props: { index } })),
+  );
+}
+
+const locale = Astro.params.lang as Locale;
+const { index } = Astro.props;
+const { work, testimonials } = getContent(locale);
+const project = work.projects[index];
+const next = work.projects[(index + 1) % work.projects.length];
+const labels = work.case;
+const industry = work.industries[project.industry as keyof typeof work.industries];
+// Slugs are shared across languages, so every locale has the same path.
+const alternates = Object.fromEntries(locales.map((l) => [l, `/${l}/work/${project.slug}/`]));
+const quote = testimonials.items.find((item) => item.role.includes(project.client));
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${project.client} — Orbe Studio`}
+  description={project.challenge}
+  alternates={alternates}
+  image={project.image}
+  imageAlt={project.alt}
+>
+  <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
+  <main id="main" tabindex="-1" class="case">
+    <header class="case-head container">
+      <a class="back link" href={`/${locale}/#work`}>← {labels.back}</a>
+      <p class="eyebrow">
+        {industry} · {project.year} · {pad(index + 1)}/{pad(work.projects.length)}
+      </p>
+      <h1 class="case-title split" data-reveal set:html={emphasize(project.client, { split: true })} />
+      <p class="case-lede" data-reveal style="--reveal-delay:2">
+        <span class="visually-hidden">{labels.challenge}: </span>
+        {project.challenge}
+      </p>
+
+      <dl class="facts" data-reveal style="--reveal-delay:3">
+        <div>
+          <dt>{labels.industry}</dt>
+          <dd>{industry}</dd>
+        </div>
+        <div>
+          <dt>{labels.year}</dt>
+          <dd>{project.year}</dd>
+        </div>
+        <div>
+          <dt>{labels.timeline}</dt>
+          <dd>{project.timeline}</dd>
+        </div>
+        <div>
+          <dt>{labels.services}</dt>
+          <dd>
+            <ul role="list">{project.services.map((service) => <li>{service}</li>)}</ul>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="container">
+      <!-- Shares its view-transition name with the work card, so the photo morphs between pages. -->
+      <div class="cover scroll-zoom" data-scroll style={`view-transition-name: ${transitionName('work', project.slug)}`}>
+        <img src={project.image} alt={project.alt} width="1200" height="900" fetchpriority="high" />
+      </div>
+    </div>
+
+    <section class="story container" aria-label={labels.approach}>
+      <div class="story-row" data-reveal>
+        <h2 class="story-label">{labels.approach}</h2>
+        <p class="story-text">{project.approach}</p>
+      </div>
+
+      <figure class="story-figure" data-reveal>
+        <div class="story-frame gallery-frame scroll-zoom" data-scroll>
+          <img
+            src={project.detail.src}
+            alt={project.detail.alt}
+            width={project.detail.width}
+            height={project.detail.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </figure>
+
+      <div class="story-row" data-reveal>
+        <h2 class="story-label">{labels.outcome}</h2>
+        <p class="story-text">{project.outcome}</p>
+      </div>
+    </section>
+
+    <section class="results container" aria-labelledby="results-title">
+      <h2 class="story-label" id="results-title" data-reveal>{labels.results}</h2>
+      <ul class="results-list" role="list">
+        {
+          project.results.map((result, i) => (
+            <li class="result" data-reveal style={`--reveal-delay:${i}`}>
+              <span class="result-value">{result.value}</span>
+              <span class="result-label">{result.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      quote && (
+        <figure class="case-quote container" data-reveal>
+          <blockquote>
+            <p>{quote.quote}</p>
+          </blockquote>
+          <figcaption>
+            <span class="quote-name">{quote.name}</span>
+            <span class="quote-role">{quote.role}</span>
+          </figcaption>
+        </figure>
+      )
+    }
+
+    <nav class="next container" aria-label={labels.next} data-vt-card data-cursor={labels.view}>
+      <a class="next-link" href={`/${locale}/work/${next.slug}/`}>
+        <span class="eyebrow">{labels.next}</span>
+        <span class="next-title">{next.client}</span>
+        <span class="next-media" data-vt-name={transitionName('work', next.slug)}>
+          <img src={next.image} alt="" width="1200" height="900" loading="lazy" decoding="async" />
+        </span>
+      </a>
+    </nav>
+  </main>
+  <Footer locale={locale} anchorBase={`/${locale}/`} />
+</BaseLayout>
+
+<style>
+  .case {
+    padding-top: 8rem;
+  }
+
+  /* ---------- Head ---------- */
+  .back {
+    display: block;
+    width: fit-content;
+    margin-bottom: 3rem;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  .case-title {
+    margin-block: 1.5rem 2rem;
+    font-size: var(--fs-display);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  .case-lede {
+    max-width: 32ch;
+    font-size: var(--fs-xl);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--fg-muted);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 56em) {
+    .facts {
+      grid-template-columns: 1fr 1fr 1fr 2fr;
+    }
+  }
+
+  .facts dt {
+    margin-bottom: 0.5rem;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .facts ul {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    overflow: hidden;
+    border-radius: var(--radius);
+    aspect-ratio: 16 / 9;
+    background: var(--bg-elev);
+  }
+
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- Story ---------- */
+  .story {
+    display: grid;
+    gap: clamp(3rem, 7vw, 6rem);
+    padding-block: var(--section-space);
+  }
+
+  .story-row {
+    display: grid;
+    gap: 1rem 2rem;
+  }
+
+  @media (min-width: 56em) {
+    .story-row {
+      grid-template-columns: 1fr 3fr;
+    }
+
+    .story-figure {
+      width: 60%;
+      margin-left: auto;
+    }
+  }
+
+  .story-label {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+
+  .story-text {
+    max-width: 34ch;
+    font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+
+  /* .gallery-frame opts into the global photo-curtain reveal */
+  .story-frame {
+    overflow: hidden;
+    border-radius: var(--radius);
+    aspect-ratio: 4 / 3;
+    background: var(--bg-elev);
+  }
+
+  .story-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- Results ---------- */
+  .results {
+    padding-bottom: var(--section-space);
+  }
+
+  .results-list {
+    display: grid;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 56em) {
+    .results-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .result {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    padding-right: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .result-value {
+    font-size: clamp(3rem, 1.5rem + 5vw, 6.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--accent-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-label {
+    max-width: 22ch;
+    color: var(--fg-muted);
+  }
+
+  /* ---------- Quote ---------- */
+  .case-quote {
+    padding-bottom: var(--section-space);
+  }
+
+  .case-quote blockquote {
+    max-width: 30ch;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(2rem, 1rem + 3.5vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .case-quote blockquote::before {
+    content: '“';
+    color: var(--accent-text);
+  }
+
+  .case-quote blockquote p {
+    display: inline;
+  }
+
+  .case-quote figcaption {
+    display: grid;
+    margin-top: 2rem;
+  }
+
+  .quote-name {
+    font-weight: 500;
+  }
+
+  .quote-role {
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  /* ---------- Next project ---------- */
+  .next {
+    padding-bottom: var(--section-space);
+  }
+
+  .next-link {
+    display: grid;
+    gap: 1rem 2rem;
+    align-items: end;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  @media (min-width: 56em) {
+    .next-link {
+      grid-template-columns: 1fr minmax(16rem, 32%);
+    }
+
+    .next-link .eyebrow {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .next-title {
+    font-size: clamp(3rem, 1rem + 8vw, 9rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    transition:
+      color var(--dur-fast) ease,
+      translate var(--dur) var(--ease-out);
+  }
+
+  .next-link:hover .next-title {
+    color: var(--accent-text);
+    translate: 0.5rem 0;
+  }
+
+  .next-media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius);
+    aspect-ratio: 4 / 3;
+    background: var(--bg-elev);
+  }
+
+  .next-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur-slow) var(--ease-out);
+  }
+
+  .next-link:hover .next-media img {
+    scale: 1.05;
+  }
+</style>

@@ -100,6 +100,49 @@ const organization = {
         } catch (e) {}
       })();
     </script>
+    <!--
+      Page transitions. A card (`data-vt-card`) holds a link and a photo with a
+      `data-vt-name`. Only the card being opened, or returned to, gets that
+      name as its view-transition-name, so its photo morphs into the next
+      page's header image while the other photos stay out of the transition.
+      Inline in <head> so the pagereveal listener exists before first render.
+    -->
+    <script is:inline>
+      (function () {
+        var nameCard = function (card) {
+          // Clear any name left over from an earlier visit (back/forward cache).
+          document.querySelectorAll('[data-vt-name]').forEach(function (el) {
+            el.style.viewTransitionName = '';
+          });
+          var media = card && card.querySelector('[data-vt-name]');
+          if (media) media.style.viewTransitionName = media.dataset.vtName;
+          return media;
+        };
+
+        // Opening: the card that was clicked (clicks on its link bubble up here).
+        document.addEventListener('click', function (event) {
+          var link = event.target.closest && event.target.closest('[data-vt-card] a[href]');
+          if (link) nameCard(link.closest('[data-vt-card]'));
+        });
+
+        // Returning: the card that links to the page we came from, for this transition only.
+        window.addEventListener('pagereveal', function (event) {
+          var from = window.navigation && navigation.activation && navigation.activation.from;
+          if (!event.viewTransition || !from) return;
+          var links = document.querySelectorAll('[data-vt-card] a[href]');
+          for (var i = 0; i < links.length; i++) {
+            if (links[i].href !== from.url) continue;
+            var media = nameCard(links[i].closest('[data-vt-card]'));
+            if (media) {
+              event.viewTransition.finished.finally(function () {
+                media.style.viewTransitionName = '';
+              });
+            }
+            return;
+          }
+        });
+      })();
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -109,9 +152,16 @@ const organization = {
       import { initReveal } from '../scripts/reveal';
       import { initScroll } from '../scripts/scroll';
       import { initMagnetic } from '../scripts/magnetic';
+      import { initCursor } from '../scripts/cursor';
       initReveal();
       initScroll();
       initMagnetic();
+      initCursor();
+
+      // Turn on smooth in-page scrolling once the initial scroll to any #hash is done.
+      const ready = () => requestAnimationFrame(() => document.documentElement.classList.add('is-ready'));
+      if (document.readyState === 'complete') ready();
+      else window.addEventListener('load', ready, { once: true });
     </script>
   </body>
 </html>

@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
-import { formatDate, getContent, getNews, locales, newsTransitionName, type Locale } from '../../../lib/i18n';
+import { formatDate, getContent, getNews, locales, transitionName, type Locale } from '../../../lib/i18n';
 
 export async function getStaticPaths() {
   const all = (await Promise.all(locales.map(async (lang) => ({ lang, items: await getNews(lang) })))).flatMap(
@@ -51,7 +51,7 @@ const { Content } = await render(article);
       </header>
       <!-- Shares its view-transition name with the news card, so the photo morphs between pages. -->
       <img
-        style={`view-transition-name: ${newsTransitionName(article.slug)}`}
+        style={`view-transition-name: ${transitionName('news', article.slug)}`}
         class="article-image"
         src={article.data.image}
         alt={article.data.alt}

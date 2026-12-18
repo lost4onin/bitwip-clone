@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getNews, locales, type Locale } from '../lib/i18n';
+import { getContent, getNews, locales, type Locale } from '../lib/i18n';
 
 type Entry = { alternates: Partial<Record<Locale, string>>; lastmod?: Date };
 
@@ -20,6 +20,11 @@ export const GET: APIRoute = async ({ site }) => {
       alternates: Object.fromEntries(group.map(({ l, a }) => [l, `/${l}/news/${a.slug}/`])),
       lastmod: group[0].a.data.date,
     });
+  }
+
+  // Case studies share their slug across languages.
+  for (const project of getContent('en').work.projects) {
+    entries.push({ alternates: Object.fromEntries(locales.map((l) => [l, `/${l}/work/${project.slug}/`])) });
   }
 
   const urls = entries.flatMap(({ alternates, lastmod }) =>

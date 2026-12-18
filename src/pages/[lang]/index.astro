@@ -30,6 +30,12 @@ const alternates = Object.fromEntries(locales.map((l) => [l, `/${l}/`]));
   description={content.site.meta.description}
   alternates={alternates}
 >
+  <!--
+    Hold the first paint until the footer has been parsed, so returning to
+    /en/#work or #news lands on that section straight away and the page
+    transition morphs into the right card instead of painting the hero first.
+  -->
+  <link slot="head" rel="expect" href="#contact" blocking="render" />
   <Header locale={locale} alternates={alternates} />
   <main id="main" tabindex="-1">
     <Hero locale={locale} />
