@@ -13,6 +13,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Orbe Studio</title>
     <meta name="robots" content="noindex" />
+    <!-- Arriving through this redirect counts as arriving from outside the site,
+         so the homepage still plays its first-visit intro (see Intro.astro). -->
+    <meta name="referrer" content="no-referrer" />
     <link rel="canonical" href={new URL('/en/', Astro.site).href} />
     <script is:inline>
       (function () {
