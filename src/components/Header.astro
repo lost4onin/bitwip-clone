@@ -12,6 +12,8 @@ interface Props {
 const { locale, alternates, anchorBase = '' } = Astro.props;
 const { site } = getContent(locale);
 const { nav } = site;
+// Anchors point into the homepage; anything else is a page of this locale.
+const navHref = (href: string) => (href.startsWith('#') ? `${anchorBase}${href}` : `/${locale}/${href}`);
 ---
 
 <header class="site-header" data-header>
@@ -60,20 +62,43 @@ const { nav } = site;
 
   <div class="menu" id="site-menu" data-menu>
     <div class="menu-inner container">
-      <nav aria-label={nav.label}>
-        <ol class="menu-links" role="list">
+      <div class="menu-main">
+        <nav aria-label={nav.label}>
+          <ol class="menu-links" role="list" data-menu-links>
+            {
+              nav.items.map((item, i) => (
+                <li style={`--i:${i}`}>
+                  <a href={navHref(item.href)} data-menu-link>
+                    <span class="menu-index" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span class="menu-text">
+                      <span>{item.label}</span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+
+        <!-- Large screens: a photo for whichever link is hovered or focused. -->
+        <div class="menu-preview" aria-hidden="true" data-menu-preview>
           {
             nav.items.map((item, i) => (
-              <li style={`--i:${i}`}>
-                <a href={`${anchorBase}${item.href}`} data-menu-link>
-                  <span class="menu-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="menu-text">{item.label}</span>
-                </a>
-              </li>
+              <img
+                src={item.image}
+                alt=""
+                width="900"
+                height="1125"
+                loading="lazy"
+                decoding="async"
+                class:list={{ 'is-current': i === 0 }}
+              />
             ))
           }
-        </ol>
-      </nav>
+        </div>
+      </div>
 
       <div class="menu-footer">
         <div class="theme-switch" role="group" aria-label={nav.theme.label}>
@@ -288,18 +313,99 @@ const { nav } = site;
     text-decoration: none;
   }
 
-  .menu-links li {
-    opacity: 0;
-    transform: translateY(1.5rem);
-    transition:
-      opacity var(--dur) var(--ease-out),
-      transform var(--dur) var(--ease-out);
+  .menu-main {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
   }
 
-  .is-open .menu-links li {
+  /* Each label rises out of its own line, like the section titles. */
+  .menu-text {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+    padding-bottom: 0.08em;
+  }
+
+  .menu-text > span {
+    display: inline-block;
+    translate: 0 110%;
+    transition: translate var(--dur-slow) var(--ease-out);
+  }
+
+  .menu-index {
+    opacity: 0;
+    transition: opacity var(--dur) ease;
+  }
+
+  .is-open .menu-text > span {
+    translate: 0 0;
+    transition-delay: calc(120ms + var(--i) * 55ms);
+  }
+
+  .is-open .menu-index {
     opacity: 1;
-    transform: none;
-    transition-delay: calc(150ms + var(--i) * 50ms);
+    transition-delay: calc(300ms + var(--i) * 55ms);
+  }
+
+  .menu-preview {
+    display: none;
+  }
+
+  @media (min-width: 64em) {
+    .menu-main {
+      grid-template-columns: 1fr minmax(16rem, 26rem);
+    }
+
+    .menu-preview {
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 5;
+      max-height: 62vh;
+      justify-self: end;
+      width: 100%;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--bg);
+      clip-path: inset(100% 0 0 0 round var(--radius));
+      transition: clip-path var(--dur-slow) var(--ease-out);
+    }
+
+    .is-open .menu-preview {
+      clip-path: inset(0 0 0 0 round var(--radius));
+      transition-delay: 250ms;
+    }
+
+    .menu-preview img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      scale: 1.12;
+      transition:
+        opacity var(--dur) ease,
+        scale var(--dur-slow) var(--ease-out);
+    }
+
+    .menu-preview img.is-current {
+      opacity: 1;
+      scale: 1;
+    }
+
+    /* While one link is hovered, the others step back. */
+    .menu-links:has(a:hover) a:not(:hover) .menu-text {
+      color: var(--fg-muted);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-text > span,
+    .menu-preview,
+    .menu-preview img {
+      transition: none;
+    }
   }
 
   .menu-index {
@@ -311,7 +417,9 @@ const { nav } = site;
   }
 
   .menu-text {
-    transition: transform var(--dur) var(--ease-out), color var(--dur-fast) ease;
+    transition:
+      transform var(--dur) var(--ease-out),
+      color var(--dur-fast) ease;
   }
 
   .menu-links a:hover .menu-text,
@@ -395,6 +503,14 @@ const { nav } = site;
     menu.querySelectorAll('[data-menu-link]').forEach((link) =>
       link.addEventListener('click', () => setOpen(false, { restoreFocus: false })),
     );
+
+    // Show the photo for the link under the pointer or keyboard focus.
+    const previews = Array.from(menu.querySelectorAll<HTMLImageElement>('[data-menu-preview] img'));
+    menu.querySelectorAll('[data-menu-link]').forEach((link, index) => {
+      const show = () => previews.forEach((img, n) => img.classList.toggle('is-current', n === index));
+      link.addEventListener('pointerenter', show);
+      link.addEventListener('focus', show);
+    });
 
     // Header backdrop after the first scroll
     const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);

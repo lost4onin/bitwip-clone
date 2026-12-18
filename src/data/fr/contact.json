@@ -1,0 +1,42 @@
+{
+  "label": "Contact",
+  "title": "Parlez-nous de *votre projet*.",
+  "lede": "Remplissez ce que vous savez déjà. L'envoi ouvre votre messagerie avec le brief rédigé : rien n'est enregistré sur ce site.",
+  "metaDescription": "Lancez un projet avec Orbe Studio : dites-nous ce dont vous avez besoin, votre budget et votre calendrier.",
+  "needs": {
+    "legend": "De quoi avez-vous besoin ?",
+    "other": "Autre chose"
+  },
+  "budget": {
+    "legend": "Budget",
+    "options": ["Moins de 25 k€", "25–50 k€", "50–100 k€", "Plus de 100 k€", "Je ne sais pas encore"]
+  },
+  "timeline": {
+    "legend": "Pour quand ?",
+    "options": ["Au plus vite", "D'ici 1 à 3 mois", "D'ici 3 à 6 mois", "Pas de date fixe"]
+  },
+  "fields": {
+    "name": "Votre nom",
+    "email": "E-mail",
+    "company": "Entreprise",
+    "optional": "facultatif",
+    "message": "Parlez-nous du projet",
+    "messageHint": "Que faites-vous, pour qui, et qu'est-ce qui en ferait une réussite ?"
+  },
+  "submit": "Envoyer le brief",
+  "sent": "Votre messagerie devrait s'être ouverte avec le brief. Sinon, écrivez-nous à {email}.",
+  "subject": "Brief de projet de {name}",
+  "summary": {
+    "needs": "Besoins",
+    "budget": "Budget",
+    "timeline": "Lancement",
+    "company": "Entreprise",
+    "none": "Non précisé"
+  },
+  "aside": {
+    "replyTitle": "Délai de réponse",
+    "reply": "Nous répondons à chaque brief sous deux jours ouvrés, avec des questions ou un premier appel.",
+    "emailTitle": "Vous préférez écrire ?",
+    "studioTitle": "Passez nous voir"
+  }
+}

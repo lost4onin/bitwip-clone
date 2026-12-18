@@ -1,0 +1,427 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { emphasize, format, getContent, locales, type Locale } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const { contact, services, site } = getContent(locale);
+const { footer } = site;
+const alternates = Object.fromEntries(locales.map((l) => [l, `/${l}/contact/`]));
+const needs = [...services.items.map((item) => item.title), contact.needs.other];
+const plainTitle = contact.title.replaceAll('*', '');
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${plainTitle} — Orbe Studio`}
+  description={contact.metaDescription}
+  alternates={alternates}
+>
+  <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
+  <main id="main" tabindex="-1" class="contact">
+    <header class="contact-head container">
+      <p class="eyebrow">{contact.label}</p>
+      <h1 class="contact-title split" data-reveal set:html={emphasize(contact.title, { split: true })} />
+      <p class="contact-lede" data-reveal style="--reveal-delay:2">{contact.lede}</p>
+    </header>
+
+    <div class="contact-body container">
+      <!--
+        Without JavaScript the browser sends the form to the mail app itself.
+        With it, the script below writes a tidy brief into the email instead.
+      -->
+      <form
+        class="brief"
+        action={`mailto:${footer.email}`}
+        method="post"
+        enctype="text/plain"
+        data-brief
+        data-email={footer.email}
+        data-subject={contact.subject}
+        data-labels={JSON.stringify(contact.summary)}
+        data-reveal
+        style="--reveal-delay:3"
+      >
+        <fieldset class="choices">
+          <legend>{contact.needs.legend}</legend>
+          <div class="chips">
+            {
+              needs.map((need) => (
+                <label class="chip">
+                  <input type="checkbox" name="needs" value={need} />
+                  <span>{need}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="choices">
+          <legend>{contact.budget.legend}</legend>
+          <div class="chips">
+            {
+              contact.budget.options.map((option) => (
+                <label class="chip">
+                  <input type="radio" name="budget" value={option} />
+                  <span>{option}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="choices">
+          <legend>{contact.timeline.legend}</legend>
+          <div class="chips">
+            {
+              contact.timeline.options.map((option) => (
+                <label class="chip">
+                  <input type="radio" name="timeline" value={option} />
+                  <span>{option}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="fields">
+          <div class="field">
+            <label for="brief-name">{contact.fields.name}</label>
+            <input id="brief-name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="brief-email">{contact.fields.email}</label>
+            <input id="brief-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field field--wide">
+            <label for="brief-company">
+              {contact.fields.company} <span class="optional">({contact.fields.optional})</span>
+            </label>
+            <input id="brief-company" name="company" type="text" autocomplete="organization" />
+          </div>
+          <div class="field field--wide">
+            <label for="brief-message">{contact.fields.message}</label>
+            <textarea id="brief-message" name="message" rows="5" required aria-describedby="brief-message-hint"
+            ></textarea>
+            <p class="hint" id="brief-message-hint">{contact.fields.messageHint}</p>
+          </div>
+        </div>
+
+        <div class="brief-foot">
+          <button class="btn" type="submit" data-magnetic>
+            {contact.submit}
+            <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+          <p class="brief-status" role="status" data-brief-status data-message={format(contact.sent, { email: footer.email })}>
+          </p>
+        </div>
+      </form>
+
+      <aside class="contact-aside" data-reveal style="--reveal-delay:4">
+        <div>
+          <h2 class="aside-title">{contact.aside.replyTitle}</h2>
+          <p>{contact.aside.reply}</p>
+        </div>
+        <div>
+          <h2 class="aside-title">{contact.aside.emailTitle}</h2>
+          <a class="link aside-email" href={`mailto:${footer.email}`}>{footer.email}</a>
+        </div>
+        <div>
+          <h2 class="aside-title">{contact.aside.studioTitle}</h2>
+          <address>
+            {footer.address.map((line) => <span>{line}</span>)}
+          </address>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <Footer locale={locale} anchorBase={`/${locale}/`} />
+</BaseLayout>
+
+<style>
+  .contact {
+    padding-top: 8rem;
+  }
+
+  .contact-head {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .contact-title {
+    margin-block: 1.5rem 2rem;
+    font-size: var(--fs-display);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  .contact-lede {
+    max-width: 40ch;
+    font-size: var(--fs-lg);
+    line-height: 1.4;
+    color: var(--fg-muted);
+  }
+
+  .contact-body {
+    display: grid;
+    gap: clamp(3rem, 6vw, 6rem);
+    padding-bottom: var(--section-space);
+  }
+
+  @media (min-width: 64em) {
+    .contact-body {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+
+    .contact-aside {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+
+  /* ---------- Form ---------- */
+  .brief {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .choices {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend,
+  .field label {
+    margin-bottom: 1rem;
+    padding: 0;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  /* Chips: the real input stays in the label, invisible but focusable. */
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.8rem 1.25rem;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--fs-base);
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease;
+  }
+
+  .chip:hover span {
+    box-shadow: inset 0 0 0 1px var(--fg-muted);
+  }
+
+  .chip input:checked + span {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: none;
+  }
+
+  /* A small tick slides in on selected chips. */
+  .chip span::before {
+    content: '';
+    width: 0;
+    height: 0.5em;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    rotate: -45deg;
+    translate: 0 -0.12em;
+    opacity: 0;
+    transition:
+      width var(--dur) var(--ease-out),
+      margin var(--dur) var(--ease-out),
+      opacity var(--dur-fast) ease;
+  }
+
+  .chip input:checked + span::before {
+    width: 0.85em;
+    margin-right: 0.55em;
+    opacity: 1;
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .fields {
+    display: grid;
+    gap: 2rem 1.5rem;
+  }
+
+  @media (min-width: 40em) {
+    .fields {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .field {
+    display: grid;
+  }
+
+  .field label {
+    margin-bottom: 0.25rem;
+  }
+
+  .optional {
+    font-weight: 400;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.6rem 0 0.8rem;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--fs-xl);
+    letter-spacing: -0.02em;
+    transition: border-color var(--dur-fast) ease;
+  }
+
+  .field textarea {
+    min-height: 7rem;
+    font-size: var(--fs-lg);
+    line-height: 1.4;
+    resize: vertical;
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--fg-muted);
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent-text);
+    box-shadow: 0 1px 0 var(--accent-text);
+  }
+
+  /* Only flag a field once the visitor has been through it. */
+  .field :user-invalid {
+    border-color: var(--danger);
+  }
+
+  .hint {
+    margin-top: 0.6rem;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  .brief-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .brief-status {
+    max-width: 40ch;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  /* ---------- Aside ---------- */
+  .contact-aside {
+    display: grid;
+    gap: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    color: var(--fg-muted);
+  }
+
+  .aside-title {
+    margin-bottom: 0.5rem;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  .aside-email {
+    color: var(--fg);
+  }
+
+  address {
+    display: grid;
+    font-style: normal;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-brief]');
+  const status = document.querySelector<HTMLElement>('[data-brief-status]');
+
+  if (form && status) {
+    const labels = JSON.parse(form.dataset.labels!) as Record<string, string>;
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const data = new FormData(form);
+      const text = (key: string) => String(data.get(key) ?? '').trim();
+      const needs = data.getAll('needs').map(String);
+      const name = text('name');
+
+      const lines = [
+        text('message'),
+        '',
+        '—',
+        `${labels.needs}: ${needs.length ? needs.join(', ') : labels.none}`,
+        `${labels.budget}: ${text('budget') || labels.none}`,
+        `${labels.timeline}: ${text('timeline') || labels.none}`,
+        `${labels.company}: ${text('company') || labels.none}`,
+        '',
+        `${name} <${text('email')}>`,
+      ];
+
+      const subject = form.dataset.subject!.replace('{name}', name);
+      const href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+      window.location.href = href;
+
+      // Say what happened, in case the mail app opens behind the browser.
+      status.textContent = status.dataset.message!;
+    });
+  }
+</script>

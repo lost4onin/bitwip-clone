@@ -12,31 +12,38 @@
     "items": [
       {
         "href": "#about",
-        "label": "About"
+        "label": "About",
+        "image": "/images/gallery-3.webp"
       },
       {
         "href": "#services",
-        "label": "Services"
+        "label": "Services",
+        "image": "/images/gallery-2.webp"
       },
       {
         "href": "#work",
-        "label": "Work"
+        "label": "Work",
+        "image": "/images/work-1.webp"
       },
       {
         "href": "#testimonials",
-        "label": "Clients"
+        "label": "Clients",
+        "image": "/images/gallery-4.webp"
       },
       {
         "href": "#news",
-        "label": "News"
+        "label": "News",
+        "image": "/images/news-1.webp"
       },
       {
         "href": "#faq",
-        "label": "FAQ"
+        "label": "FAQ",
+        "image": "/images/work-5.webp"
       },
       {
-        "href": "#contact",
-        "label": "Contact"
+        "href": "contact/",
+        "label": "Contact",
+        "image": "/images/gallery-1.webp"
       }
     ],
     "language": "Language",

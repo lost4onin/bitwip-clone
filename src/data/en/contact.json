@@ -1,0 +1,42 @@
+{
+  "label": "Contact",
+  "title": "Tell us about *your project*.",
+  "lede": "Fill in what you know. Sending opens your email app with the brief written out, so nothing is stored on this site.",
+  "metaDescription": "Start a project with Orbe Studio: tell us what you need, your budget and your timeline.",
+  "needs": {
+    "legend": "What do you need?",
+    "other": "Something else"
+  },
+  "budget": {
+    "legend": "Budget",
+    "options": ["Under €25k", "€25k–50k", "€50k–100k", "Over €100k", "Not sure yet"]
+  },
+  "timeline": {
+    "legend": "When should it launch?",
+    "options": ["As soon as possible", "In 1–3 months", "In 3–6 months", "No fixed date"]
+  },
+  "fields": {
+    "name": "Your name",
+    "email": "Email",
+    "company": "Company",
+    "optional": "optional",
+    "message": "Tell us about the project",
+    "messageHint": "What are you making, who is it for, and what would make it a success?"
+  },
+  "submit": "Send the brief",
+  "sent": "Your email app should now be open with the brief. If nothing happened, write to us at {email}.",
+  "subject": "Project brief from {name}",
+  "summary": {
+    "needs": "Needs",
+    "budget": "Budget",
+    "timeline": "Launch",
+    "company": "Company",
+    "none": "Not specified"
+  },
+  "aside": {
+    "replyTitle": "Reply time",
+    "reply": "We answer every brief within two working days, with questions or a first call.",
+    "emailTitle": "Rather write directly?",
+    "studioTitle": "Come and see us"
+  }
+}

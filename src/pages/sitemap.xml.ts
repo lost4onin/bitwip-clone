@@ -22,6 +22,8 @@ export const GET: APIRoute = async ({ site }) => {
     });
   }
 
+  entries.push({ alternates: Object.fromEntries(locales.map((l) => [l, `/${l}/contact/`])) });
+
   // The work index and case studies share their path across languages.
   entries.push({ alternates: Object.fromEntries(locales.map((l) => [l, `/${l}/work/`])) });
   for (const project of getContent('en').work.projects) {
