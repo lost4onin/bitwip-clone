@@ -21,7 +21,7 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Colour shift**: as the testimonials reach the middle of the screen, the whole page fades to lime with black type, and back to the theme's colours as you scroll past. Any section can opt in with `data-tone="accent"` (`src/scripts/tone.ts`, palette in `global.css`)
 - **Smooth wheel scrolling**: mouse-wheel steps glide instead of jumping (`src/scripts/smooth-scroll.ts`). Touch, keyboard, scrollbars, zoom and reduced motion keep native scrolling
 - **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a scrolling client logo ticker
-- **News**: Markdown articles with their own localised pages
+- **News**: Markdown articles with their own localised pages, showing a reading time, a word-by-word title and a "Keep reading" pair of cards whose photos morph into the next article
 - **FAQ**: an accordion built on native `<details>`
 - **English and French** at `/en/` and `/fr/` (the root redirects by browser language)
 - **Dark and light themes**, remembered across visits

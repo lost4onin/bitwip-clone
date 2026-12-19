@@ -2,5 +2,7 @@
   "label": "Actualités",
   "title": "Les dernières nouvelles du *studio*.",
   "readMore": "Lire l'article",
-  "back": "Retour à l'accueil"
+  "back": "Retour à l'accueil",
+  "readingTime": "{count} min de lecture",
+  "keepReading": "À lire *aussi*."
 }

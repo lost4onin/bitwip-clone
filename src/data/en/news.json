@@ -2,5 +2,7 @@
   "label": "News",
   "title": "Latest from the *studio*.",
   "readMore": "Read article",
-  "back": "Back to the homepage"
+  "back": "Back to the homepage",
+  "readingTime": "{count} min read",
+  "keepReading": "Keep *reading*."
 }

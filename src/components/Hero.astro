@@ -167,6 +167,18 @@ const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) =
     transform: translateY(-0.04em);
   }
 
+  /* Phones: the pill can't share a line with the words, so it becomes a
+     full-width band of footage between the two lines. */
+  @media (max-width: 40em) {
+    .reel {
+      display: block;
+      width: 100%;
+      height: 1.05em;
+      margin: 0.1em 0 -0.03em;
+      transform: none;
+    }
+  }
+
   .reel video {
     width: 100%;
     height: 100%;

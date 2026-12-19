@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
-import { formatDate, getContent, getNews, locales, transitionName, type Locale } from '../../../lib/i18n';
+import { emphasize, format, formatDate, getContent, getNews, locales, transitionName, type Locale } from '../../../lib/i18n';
 
 export async function getStaticPaths() {
   const all = (await Promise.all(locales.map(async (lang) => ({ lang, items: await getNews(lang) })))).flatMap(
@@ -25,6 +25,13 @@ const { article, alternates } = Astro.props;
 const locale = Astro.params.lang as Locale;
 const { site, news } = getContent(locale);
 const { Content } = await render(article);
+
+// About 220 words a minute, never less than one.
+const words = (article.body ?? '').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 220));
+
+// The other articles in this language, newest first, to keep reading.
+const others = (await getNews(locale)).filter((other) => other.slug !== article.slug).slice(0, 2);
 ---
 
 <BaseLayout
@@ -45,9 +52,10 @@ const { Content } = await render(article);
         <p class="eyebrow">
           {article.data.category} ·
           <time datetime={article.data.date.toISOString().slice(0, 10)}>{formatDate(article.data.date, locale)}</time>
+          · {format(news.readingTime, { count: minutes })}
         </p>
-        <h1 class="article-title">{article.data.title}</h1>
-        <p class="article-lede">{article.data.excerpt}</p>
+        <h1 class="article-title split" data-reveal set:html={emphasize(article.data.title, { split: true })} />
+        <p class="article-lede" data-reveal style="--reveal-delay:3">{article.data.excerpt}</p>
       </header>
       <!-- Shares its view-transition name with the news card, so the photo morphs between pages. -->
       <img
@@ -67,6 +75,31 @@ const { Content } = await render(article);
         <a class="link" href={`mailto:${site.footer.email}`}>{site.footer.email}</a>
       </p>
     </article>
+
+    {
+      others.length > 0 && (
+        <section class="more container" aria-labelledby="more-title">
+          <h2 class="h2 split more-title" id="more-title" data-reveal set:html={emphasize(news.keepReading, { split: true })} />
+          <ul class="more-list" role="list">
+            {others.map((other, i) => (
+              <li>
+                <article class="more-card" data-reveal data-vt-card data-cursor={news.readMore} style={`--reveal-delay:${i}`}>
+                  <div class="more-media news-media" data-vt-name={transitionName('news', other.slug)}>
+                    <img src={other.data.image} alt="" width="1200" height="800" loading="lazy" decoding="async" />
+                  </div>
+                  <p class="more-meta">
+                    {other.data.category} · <time datetime={other.data.date.toISOString().slice(0, 10)}>{formatDate(other.data.date, locale)}</time>
+                  </p>
+                  <h3 class="more-card-title">
+                    <a href={`/${locale}/news/${other.slug}/`}>{other.data.title}</a>
+                  </h3>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </main>
   <Footer locale={locale} anchorBase={`/${locale}/`} />
 </BaseLayout>
@@ -116,6 +149,13 @@ const { Content } = await render(article);
     line-height: 1.65;
   }
 
+  /* The opening paragraph reads as a stand-first. */
+  .prose > :global(p:first-child) {
+    font-size: var(--fs-xl);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
   .prose :global(h2) {
     margin-block: 2.5em 0.6em;
     font-size: var(--fs-xl);
@@ -131,6 +171,89 @@ const { Content } = await render(article);
     border-radius: 0.3em;
     background: var(--bg-elev);
     font-size: 0.85em;
+  }
+
+  /* ---------- Keep reading ---------- */
+  .more {
+    margin-top: var(--section-space);
+    padding-top: var(--section-space);
+    border-top: 1px solid var(--line);
+  }
+
+  .more-title {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .more-list {
+    display: grid;
+    gap: clamp(2.5rem, 4vw, 2rem);
+  }
+
+  @media (min-width: 48em) {
+    .more-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .more-card {
+    position: relative;
+  }
+
+  .more-media {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+  }
+
+  .more-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur-slow) var(--ease-out);
+  }
+
+  .more-card:hover .more-media img {
+    scale: 1.05;
+  }
+
+  .more-meta {
+    margin-top: 1.25rem;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  .more-card-title {
+    margin-top: 0.5rem;
+    font-size: var(--fs-xl);
+    letter-spacing: -0.03em;
+  }
+
+  .more-card-title a {
+    text-decoration: none;
+    transition: color var(--dur-fast) ease;
+  }
+
+  /* The whole card is the link. */
+  .more-card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: var(--radius);
+  }
+
+  .more-card-title a:focus-visible {
+    outline: none;
+  }
+
+  .more-card-title a:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .more-card:hover .more-card-title a {
+    color: var(--accent-text);
   }
 
   .article-foot {
