@@ -13,16 +13,20 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **About**: stats that count up on scroll, and a captioned photo gallery
 - **Scroll rows**: bands of large type and photos that slide sideways in opposite directions as you scroll
 - **Services**: four disciplines with bullet lists; with a mouse, a photo follows the pointer over the list
+- **Process**: four stages in cards. On large screens the section pins and the cards slide sideways as you scroll, each lighting up as it becomes current
 - **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`). Each card opens its own case-study page
 - **Case studies**: one page per project at `/[lang]/work/[slug]/`, with the challenge, approach, outcome, key results, the client's quote and a link to the next project
 - **Work index**: every project at `/[lang]/work/` as a list of large names; on hover the others dim and the photo widens. "All work" on a case page returns to that project's row
+- **Living type**: with a mouse, letters of the hero headline and the footer wordmark thin out as the pointer passes over them, using the variable weight axis (`data-lens`, `src/scripts/lens.ts`). Section labels decode from random characters the first time they scroll in (`src/scripts/scramble.ts`); screen readers only get the real text
+- **Colour shift**: as the testimonials reach the middle of the screen, the whole page fades to lime with black type, and back to the theme's colours as you scroll past. Any section can opt in with `data-tone="accent"` (`src/scripts/tone.ts`, palette in `global.css`)
+- **Smooth wheel scrolling**: mouse-wheel steps glide instead of jumping (`src/scripts/smooth-scroll.ts`). Touch, keyboard, scrollbars, zoom and reduced motion keep native scrolling
 - **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a scrolling client logo ticker
 - **News**: Markdown articles with their own localised pages
 - **FAQ**: an accordion built on native `<details>`
 - **English and French** at `/en/` and `/fr/` (the root redirects by browser language)
 - **Dark and light themes**, remembered across visits
 - **Scroll-linked motion**: images zoom out and drift as they pass, and the hero zooms out as you leave it. A small engine (`src/scripts/scroll.ts`) gives every `data-scroll` element a `--progress` value from 0 to 1, and CSS does the rest
-- **Reveals and small interactions**: section titles rise word by word, photos are uncovered as they scroll in, a reading-progress line fills under the header, the main buttons lean toward the cursor (`data-magnetic`), and the footer wordmark rises letter by letter. All of it switches off with reduced motion
+- **Reveals and small interactions**: section titles rise word by word, photos are uncovered as they scroll in, a reading-progress line fills under the header, the main buttons lean toward the cursor (`data-magnetic`) and their labels roll over on hover, and the footer wordmark rises letter by letter. All of it switches off with reduced motion
 - **Page transitions**: native cross-document view transitions. A work or news card's photo morphs into the page's header image, and back when you return. With a mouse, a "View case" / "Read article" bubble follows the pointer over cards
 - **Contact page**: a project brief at `/[lang]/contact/` with chips for services, budget and launch date. Sending opens the visitor's email app with the brief written out, so there's no backend; without JavaScript the form still sends through the mail app
 - **Menu**: labels rise out of their lines as the menu opens and, on large screens, a photo panel changes with the hovered link
@@ -53,6 +57,7 @@ All copy lives in plain files. Each language has its own copy, and the two must 
 | Services | `src/data/{en,fr}/services.json` |
 | Case studies and industries | `src/data/{en,fr}/work.json` |
 | Testimonials | `src/data/{en,fr}/testimonials.json` |
+| Process steps | `src/data/{en,fr}/process.json` |
 | FAQ | `src/data/{en,fr}/faq.json` |
 | Contact page and brief form | `src/data/{en,fr}/contact.json` |
 | Office cities and time zones | `src/data/shared/offices.json` |
@@ -77,7 +82,7 @@ src/
 ├── layouts/      BaseLayout: <head>, SEO tags, theme script, skip link
 ├── lib/i18n.ts   Locales, content loaders, formatting helpers
 ├── pages/        /, /[lang]/, /[lang]/work/, /[lang]/work/[slug]/, /[lang]/contact/, /[lang]/news/[slug]/, 404, sitemap.xml
-├── scripts/      Shared client scripts (reveal, scroll progress, magnetic buttons, cursor)
+├── scripts/      Shared client scripts (reveal, scroll progress, magnetic buttons, cursor, rolling labels, page tone, smooth wheel scrolling, weight lens, decoding labels)
 └── styles/       Global tokens, reset and utilities
 ```
 

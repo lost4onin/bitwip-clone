@@ -63,6 +63,45 @@
   color-scheme: light;
 }
 
+/* Tone shift: while a section marked data-tone="accent" crosses the middle
+   of the screen, the whole page floods lime (src/scripts/tone.ts). The
+   palette tokens are registered as colours so the browser can fade them. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #0b0b0c; }
+@property --bg-elev { syntax: '<color>'; inherits: true; initial-value: #151517; }
+@property --fg { syntax: '<color>'; inherits: true; initial-value: #f2f1ec; }
+@property --fg-muted { syntax: '<color>'; inherits: true; initial-value: #a6a59f; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #d4ff3f; }
+@property --accent-ink { syntax: '<color>'; inherits: true; initial-value: #0b0b0c; }
+@property --accent-text { syntax: '<color>'; inherits: true; initial-value: #d4ff3f; }
+
+:root {
+  transition:
+    --bg 0.8s ease,
+    --bg-elev 0.8s ease,
+    --fg 0.8s ease,
+    --fg-muted 0.8s ease,
+    --line 0.8s ease,
+    --accent 0.8s ease,
+    --accent-ink 0.8s ease,
+    --accent-text 0.8s ease;
+}
+
+:root[data-tone='accent'] {
+  --bg: #d4ff3f;
+  --bg-elev: #c9f530;
+  --fg: #0b0b0c;
+  --fg-muted: #3a470c;
+  --line: rgb(11 11 12 / 0.2);
+  --accent: #0b0b0c;
+  --accent-ink: #d4ff3f;
+  --accent-text: #0b0b0c;
+  --focus: #0b0b0c;
+  --glow: rgb(11 11 12 / 0.12);
+  --grain-opacity: 0.05;
+  color-scheme: light;
+}
+
 /* ---------- Reset ---------- */
 *,
 *::before,
@@ -306,6 +345,31 @@ main > .section .section-head > .eyebrow::after {
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
+/* Rolling label (src/scripts/roll.ts): two stacked copies of the text;
+   on hover the first slides up and the second rolls in from below. */
+.roll {
+  display: inline-grid;
+  overflow: clip;
+  overflow-clip-margin: 0.15em;
+}
+
+.roll > span {
+  grid-area: 1 / 1;
+  transition: translate var(--dur) var(--ease-out);
+}
+
+.roll > span + span {
+  translate: 0 115%;
+}
+
+:is(.btn:hover, .btn:focus-visible) .roll > span {
+  translate: 0 -115%;
+}
+
+:is(.btn:hover, .btn:focus-visible) .roll > span + span {
+  translate: 0 0;
+}
+
 .btn:hover .arrow {
   transform: translateX(4px);
 }
@@ -536,5 +600,13 @@ main > .section .section-head > .eyebrow::after {
 
   .js [data-reveal] :is(.card-media, .news-media, .gallery-frame) {
     clip-path: none;
+  }
+
+  .roll > span {
+    translate: none !important;
+  }
+
+  .roll > span + span {
+    visibility: hidden;
   }
 }

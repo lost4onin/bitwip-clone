@@ -1,0 +1,247 @@
+---
+import { emphasize, getContent, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { process } = getContent(locale);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<!--
+  On large screens the stage pins while the steps slide sideways: the tall
+  `data-scroll="pin"` track turns page scroll into --progress (0 → 1), and
+  CSS converts that into a horizontal shift. Elsewhere, and with reduced
+  motion, the steps are a plain grid.
+-->
+<section class="section process" id="process" aria-labelledby="process-title" style={`--steps:${process.steps.length}`}>
+  <div class="process-pin" data-scroll="pin">
+    <div class="process-stage">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-reveal>{process.label}</p>
+          <div class="process-head">
+            <h2 class="h2 split" id="process-title" data-reveal set:html={emphasize(process.title, { split: true })} />
+            <p class="process-intro" data-reveal style="--reveal-delay:2">{process.intro}</p>
+          </div>
+        </div>
+      </div>
+
+      <ol class="process-track" role="list" data-reveal>
+        {
+          process.steps.map((step, i) => (
+            <li class="step" style={`--i:${i}`}>
+              <div class="step-top">
+                <span class="step-num" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                <span class="step-duration">{step.duration}</span>
+              </div>
+              <h3 class="step-title">{step.title}</h3>
+              <p class="step-text">{step.text}</p>
+              <ul class="step-tags" role="list">
+                {step.deliverables.map((item) => <li>{item}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="container process-foot" aria-hidden="true">
+        <span class="process-bar"><span></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process {
+    --card: min(34rem, 42vw);
+    --gap: 1.5rem;
+    /* Left edge of the container, so the track lines up with the titles. */
+    --inset: max(var(--gutter), (100vw - var(--max-width)) / 2 + var(--gutter));
+  }
+
+  .process-head {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 64em) {
+    .process-head {
+      grid-template-columns: 1fr minmax(14rem, 22rem);
+      align-items: end;
+    }
+  }
+
+  .process-intro {
+    color: var(--fg-muted);
+    font-size: var(--fs-lg);
+    line-height: 1.4;
+  }
+
+  /* ---------- Steps (static layout) ---------- */
+  .process-track {
+    display: grid;
+    gap: var(--gap);
+    padding-inline: var(--gutter);
+    max-width: var(--max-width);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 40em) {
+    .process-track {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .step {
+    /* How "lit" this step is; the pinned layout drives it from scroll. */
+    --on: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 22rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+  }
+
+  /* A lime line runs along the top of each step as it becomes current. */
+  .step::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    scale: var(--on) 1;
+  }
+
+  .step-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: auto;
+    padding-bottom: 2rem;
+  }
+
+  .step-num {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(4.5rem, 3rem + 4vw, 8rem);
+    line-height: 0.8;
+    color: color-mix(in srgb, var(--accent-text) calc(var(--on) * 100%), var(--fg-muted));
+  }
+
+  .step-duration {
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    color: var(--fg-muted);
+  }
+
+  .step-title {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .step-text {
+    max-width: 40ch;
+    color: var(--fg-muted);
+  }
+
+  .step-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.5rem;
+  }
+
+  .step-tags li {
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+    font-size: var(--fs-xs);
+  }
+
+  .process-foot {
+    display: none;
+  }
+
+  /* ---------- Pinned, sideways layout ---------- */
+  @media (min-width: 64em) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .process {
+      padding-bottom: 0;
+    }
+
+    :global(.js) .process-pin {
+      height: calc(100svh + var(--steps) * 38svh);
+    }
+
+    :global(.js) .process-stage {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100svh;
+      padding-top: 4.5rem;
+      overflow: clip;
+    }
+
+    :global(.js) .process-stage .section-head {
+      margin-bottom: clamp(2rem, 4vh, 3.5rem);
+    }
+
+    :global(.js) .process-track {
+      display: flex;
+      gap: var(--gap);
+      width: max-content;
+      max-width: none;
+      margin: 0;
+      padding-inline: var(--inset);
+      /* Slide by exactly the overflow: the last card ends at the right edge. */
+      translate: calc(
+          var(--progress, 0) * -1 *
+            (var(--steps) * (var(--card) + var(--gap)) - var(--gap) - (100vw - 2 * var(--inset)))
+        )
+        0;
+    }
+
+    :global(.js) .step {
+      --on: clamp(0, (var(--progress, 0) * (var(--steps) - 1) - var(--i) + 0.75) * 4, 1);
+      width: var(--card);
+      min-height: min(24rem, 46svh);
+    }
+
+    :global(.js) .process-foot {
+      display: block;
+      margin-top: clamp(1.5rem, 4vh, 3rem);
+    }
+
+    .process-bar {
+      display: block;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .process-bar span {
+      display: block;
+      height: 100%;
+      background: var(--fg);
+      transform-origin: 0 50%;
+      scale: var(--progress, 0) 1;
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+{
+  "label": "Process",
+  "title": "How we *work*.",
+  "intro": "Four stages, one small team from the first call to launch day and after it.",
+  "steps": [
+    {
+      "title": "Discover",
+      "duration": "2–4 weeks",
+      "text": "We meet the people who will use what we make, read the data you already have and agree on what success looks like before anything gets designed.",
+      "deliverables": ["Interviews", "Audit", "Success metrics"]
+    },
+    {
+      "title": "Define",
+      "duration": "2–3 weeks",
+      "text": "Findings become a plan: the product's shape, the brand's voice and a roadmap with the riskiest ideas tested first, on paper and in quick prototypes.",
+      "deliverables": ["Strategy", "Roadmap", "Prototypes"]
+    },
+    {
+      "title": "Design & build",
+      "duration": "2–6 months",
+      "text": "Designers and developers work side by side in two-week cycles. You see working software every fortnight, not a big reveal at the end.",
+      "deliverables": ["Design system", "Product", "Weekly demos"]
+    },
+    {
+      "title": "Launch & grow",
+      "duration": "Ongoing",
+      "text": "We launch in stages, watch how people use it and keep improving. Many clients keep us on for years once the first version is out.",
+      "deliverables": ["Release plan", "Analytics", "Iteration"]
+    }
+  ]
+}

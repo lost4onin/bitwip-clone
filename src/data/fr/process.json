@@ -1,0 +1,31 @@
+{
+  "label": "Méthode",
+  "title": "Notre façon de *travailler*.",
+  "intro": "Quatre étapes, une seule petite équipe, du premier appel jusqu'au lancement et au-delà.",
+  "steps": [
+    {
+      "title": "Explorer",
+      "duration": "2 à 4 semaines",
+      "text": "Nous rencontrons les personnes qui utiliseront ce que nous créons, lisons vos données et définissons ensemble ce qu'est une réussite, avant de dessiner quoi que ce soit.",
+      "deliverables": ["Entretiens", "Audit", "Indicateurs"]
+    },
+    {
+      "title": "Définir",
+      "duration": "2 à 3 semaines",
+      "text": "Les constats deviennent un plan : la forme du produit, la voix de la marque et une feuille de route où les idées les plus risquées sont testées en premier.",
+      "deliverables": ["Stratégie", "Feuille de route", "Prototypes"]
+    },
+    {
+      "title": "Concevoir et développer",
+      "duration": "2 à 6 mois",
+      "text": "Designers et développeurs travaillent ensemble par cycles de deux semaines. Vous voyez un produit qui fonctionne tous les quinze jours, pas une grande révélation à la fin.",
+      "deliverables": ["Design system", "Produit", "Démos hebdo"]
+    },
+    {
+      "title": "Lancer et faire grandir",
+      "duration": "En continu",
+      "text": "Nous lançons par étapes, observons l'usage réel et continuons d'améliorer. Beaucoup de clients nous gardent des années après la première version.",
+      "deliverables": ["Plan de sortie", "Analytics", "Itérations"]
+    }
+  ]
+}

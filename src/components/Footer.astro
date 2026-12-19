@@ -68,10 +68,12 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- Letters rise one by one as the footer comes into view (see .split). -->
-    <p class="footer-wordmark split" aria-hidden="true" data-reveal>
+    <p class="footer-wordmark split" aria-hidden="true" data-reveal data-lens="200" data-lens-radius="0.4">
       {
         [...'orbe.'].map((letter, i) => (
-          <span class="word"><span class:list={{ 'wordmark-dot': letter === '.' }} style={`--w:${i}`}>{letter}</span></span>
+          <span class="word"><span class:list={{ 'wordmark-dot': letter === '.' }} style={`--w:${i}`} data-lens-l>
+            {letter}
+          </span></span>
         ))
       }
     </p>

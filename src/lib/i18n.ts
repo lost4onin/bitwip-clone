@@ -8,6 +8,7 @@ import type enTestimonials from '../data/en/testimonials.json';
 import type enNews from '../data/en/news.json';
 import type enFaq from '../data/en/faq.json';
 import type enContact from '../data/en/contact.json';
+import type enProcess from '../data/en/process.json';
 
 export const locales = ['en', 'fr'] as const;
 export type Locale = (typeof locales)[number];
@@ -28,6 +29,7 @@ export interface Content {
   news: typeof enNews;
   faq: typeof enFaq;
   contact: typeof enContact;
+  process: typeof enProcess;
 }
 
 const files = import.meta.glob<Record<string, unknown>>('../data/{en,fr}/*.json', {

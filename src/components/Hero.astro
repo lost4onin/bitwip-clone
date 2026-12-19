@@ -12,22 +12,52 @@ const { hero } = getContent(locale).site;
 const afterWords = hero.after.split(' ');
 const accentWord = afterWords.pop();
 const afterRest = afterWords.join(' ');
+
+// Sans-serif words are split into letters for the weight lens
+// (src/scripts/lens.ts); each word stays unbreakable.
+const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) => [...word]);
 ---
 
 <section class="hero" data-scroll="exit" aria-labelledby="hero-title">
   <div class="container">
     <p class="eyebrow hero-line" style="--d:0">{hero.eyebrow}</p>
 
-    <h1 class="hero-title" id="hero-title">
-      <span class="hero-line" style="--d:1">{hero.before}</span>
+    <h1 class="hero-title" id="hero-title" data-lens="200">
+      {/* Screen readers get the sentence; the letter-split lines are visual only. */}
+      <span class="visually-hidden">{hero.before} {hero.after}</span>
+      <span class="hero-line" style="--d:1" aria-hidden="true">
+        {
+          lensWords(hero.before).map((letters, i) => (
+            <Fragment>
+              {i > 0 && ' '}
+              <span class="lens-word">
+                {letters.map((letter) => (
+                  <span data-lens-l>{letter}</span>
+                ))}
+              </span>
+            </Fragment>
+          ))
+        }
+      </span>
       <span class="reel hero-line" style="--d:2" aria-hidden="true">
         <video data-showreel muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1">
           <source src="/media/showreel.webm" type="video/webm" />
           <source src="/media/showreel.mp4" type="video/mp4" />
         </video>
       </span>
-      <span class="hero-line" style="--d:3">
-        {afterRest} <em class="serif">{accentWord}</em>
+      <span class="hero-line" style="--d:3" aria-hidden="true">
+        {
+          lensWords(afterRest).map((letters) => (
+            <Fragment>
+              <span class="lens-word">
+                {letters.map((letter) => (
+                  <span data-lens-l>{letter}</span>
+                ))}
+              </span>{' '}
+            </Fragment>
+          ))
+        }
+        <em class="serif">{accentWord}</em>
       </span>
     </h1>
 
@@ -114,6 +144,10 @@ const afterRest = afterWords.join(' ');
   .hero-title > span {
     display: inline-block;
     vertical-align: middle;
+  }
+
+  .lens-word {
+    white-space: nowrap;
   }
 
   .hero-title .serif {
