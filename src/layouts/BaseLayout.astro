@@ -7,6 +7,11 @@ import serifLatin from '@fontsource/instrument-serif/files/instrument-serif-lati
 
 import { getContent, localeMeta, locales, type Locale } from '../lib/i18n';
 
+interface Crumb {
+  name: string;
+  path: string;
+}
+
 interface Props {
   locale: Locale;
   title: string;
@@ -17,6 +22,13 @@ interface Props {
   imageAlt?: string;
   type?: 'website' | 'article';
   publishedTime?: Date;
+  /** Trail from the homepage to this page, for a schema.org BreadcrumbList. */
+  breadcrumbs?: Crumb[];
+  /**
+   * schema.org description of the page itself (e.g. a BlogPosting). The
+   * layout adds @context, url, image, language and the studio as publisher.
+   */
+  schema?: Record<string, unknown>;
 }
 
 const {
@@ -24,17 +36,25 @@ const {
   title,
   description,
   alternates,
-  image = '/images/og.webp',
+  image = '/images/og.jpg',
   imageAlt,
   type = 'website',
   publishedTime,
+  breadcrumbs,
+  schema,
 } = Astro.props;
 
 const { site } = getContent(locale);
 const meta = localeMeta[locale];
 const origin = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(alternates[locale] ?? Astro.url.pathname, origin).href;
-const ogImage = new URL(image, origin).href;
+// Social cards: page photos are WebP at 4:3 or 3:2, which several networks
+// crop badly or won't show, so each has a 1200x630 JPEG twin in
+// public/images/og/ made by scripts/og-cards.py (re-run it after adding one).
+const card = image.replace(/^\/images\/([\w-]+)\.webp$/, '/images/og/$1.jpg');
+const hasCard = card.endsWith('.jpg');
+const ogImage = new URL(card, origin).href;
+const ogType = ogImage.endsWith('.jpg') ? 'image/jpeg' : ogImage.endsWith('.png') ? 'image/png' : 'image/webp';
 const otherLocales = locales.filter((l) => l !== locale && alternates[l]);
 
 const organization = {
@@ -46,6 +66,32 @@ const organization = {
   email: site.footer.email,
   address: { '@type': 'PostalAddress', streetAddress: site.footer.address[0], addressLocality: 'Paris', addressCountry: 'FR' },
 };
+const organizationRef = { '@type': 'Organization', name: 'Orbe Studio', url: organization.url };
+
+const structured: Record<string, unknown>[] = [organization];
+if (schema) {
+  structured.push({
+    '@context': 'https://schema.org',
+    url: canonical,
+    mainEntityOfPage: canonical,
+    image: ogImage,
+    inLanguage: meta.htmlLang,
+    publisher: organizationRef,
+    ...schema,
+  });
+}
+if (breadcrumbs?.length) {
+  structured.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((crumb, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: crumb.name,
+      item: new URL(crumb.path, origin).href,
+    })),
+  });
+}
 ---
 
 <!doctype html>
@@ -70,9 +116,15 @@ const organization = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content={ogType} />
+    {
+      hasCard && (
+        <>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )
+    }
     <meta property="og:image:alt" content={imageAlt ?? site.meta.ogImageAlt} />
     <meta property="og:locale" content={meta.ogLocale} />
     {otherLocales.map((l) => <meta property="og:locale:alternate" content={localeMeta[l].ogLocale} />)}
@@ -84,10 +136,12 @@ const organization = {
 
     <meta name="theme-color" content="#0b0b0c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Preload the two Latin faces used by the hero headline (LCP). -->
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
+    {structured.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
 
     <!-- Apply the saved colour scheme before first paint to avoid a flash. -->
     <script is:inline>
@@ -98,6 +152,10 @@ const organization = {
           var saved = localStorage.getItem('theme');
           if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
         } catch (e) {}
+        // Browser UI colour (see syncThemeColor() in scripts/tone.ts).
+        if (root.dataset.theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f4f3ee');
+        }
       })();
     </script>
     <!--

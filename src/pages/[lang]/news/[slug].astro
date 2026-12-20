@@ -43,6 +43,20 @@ const others = (await getNews(locale)).filter((other) => other.slug !== article.
   imageAlt={article.data.alt}
   type="article"
   publishedTime={article.data.date}
+  breadcrumbs={[
+    { name: 'Orbe Studio', path: `/${locale}/` },
+    { name: article.data.title, path: `/${locale}/news/${article.slug}/` },
+  ]}
+  schema={{
+    '@type': 'BlogPosting',
+    headline: article.data.title,
+    description: article.data.excerpt,
+    datePublished: article.data.date.toISOString(),
+    articleSection: article.data.category,
+    wordCount: words,
+    timeRequired: `PT${minutes}M`,
+    author: { '@type': 'Organization', name: 'Orbe Studio' },
+  }}
 >
   <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
   <main id="main" tabindex="-1" class="article">

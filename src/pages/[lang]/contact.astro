@@ -21,6 +21,11 @@ const plainTitle = contact.title.replaceAll('*', '');
   title={`${plainTitle} — Orbe Studio`}
   description={contact.metaDescription}
   alternates={alternates}
+  breadcrumbs={[
+    { name: 'Orbe Studio', path: `/${locale}/` },
+    { name: plainTitle, path: `/${locale}/contact/` },
+  ]}
+  schema={{ '@type': 'ContactPage', name: plainTitle }}
 >
   <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
   <main id="main" tabindex="-1" class="contact">

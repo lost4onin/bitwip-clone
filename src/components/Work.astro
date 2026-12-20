@@ -173,6 +173,48 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
     position: relative;
   }
 
+  /* ---------- Filter transition (see transition() below) ---------- */
+  .work-item {
+    view-transition-class: work-card;
+  }
+
+  /* The page itself stays still; only the cards move. */
+  :global(html.is-filtering::view-transition-old(root)) {
+    display: none;
+  }
+
+  :global(html.is-filtering::view-transition-new(root)) {
+    animation: none;
+  }
+
+  :global(html.is-filtering::view-transition-group(.work-card)) {
+    animation-duration: 700ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  :global(html.is-filtering::view-transition-old(.work-card):only-child) {
+    animation: 350ms var(--ease-out) both work-card-out;
+  }
+
+  :global(html.is-filtering::view-transition-new(.work-card):only-child) {
+    animation: 600ms var(--ease-out) 150ms both work-card-in;
+  }
+
+  @keyframes work-card-out {
+    to {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+
+  @keyframes work-card-in {
+    from {
+      opacity: 0;
+      scale: 0.92;
+      translate: 0 1.5rem;
+    }
+  }
+
   .card-media {
     position: relative;
     overflow: hidden;
@@ -327,7 +369,7 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
       return valid.has(value) ? value : 'all';
     };
 
-    const apply = (value: string, { speak = false } = {}) => {
+    const apply = (value: string, { speak = false, animate = true } = {}) => {
       let visible = 0;
       for (const item of items) {
         const show = value === 'all' || item.dataset.industry === value;
@@ -336,7 +378,7 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
         if (show) {
           visible++;
           // Cards that were already revealed by scroll get a short re-entry.
-          if (wasHidden) {
+          if (wasHidden && animate) {
             item.querySelector('[data-reveal]')?.classList.add('is-visible');
             item.classList.remove('is-entering');
             void item.offsetWidth;
@@ -347,6 +389,25 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
       empty.hidden = visible > 0;
       if (speak) status.textContent = announce(visible);
+    };
+
+    // Where supported, filtering runs as a same-document view transition:
+    // each card gets a temporary name, so cards that stay glide to their new
+    // place, removed ones shrink away and new ones scale in.
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const transition = (value: string) => {
+      if (!document.startViewTransition || !motion.matches) {
+        apply(value, { speak: true });
+        return;
+      }
+      const root = document.documentElement;
+      items.forEach((item, i) => (item.style.viewTransitionName = `work-card-${i}`));
+      root.classList.add('is-filtering');
+      const vt = document.startViewTransition(() => apply(value, { speak: true, animate: false }));
+      vt.finished.finally(() => {
+        items.forEach((item) => (item.style.viewTransitionName = ''));
+        root.classList.remove('is-filtering');
+      });
     };
 
     const updateUrl = (value: string) => {
@@ -362,11 +423,11 @@ const countFor = (key: string) => work.projects.filter((p) => p.industry === key
         const value = button.dataset.filter ?? 'all';
         if (value === readParam()) return;
         updateUrl(value);
-        apply(value, { speak: true });
+        transition(value);
       }),
     );
 
-    window.addEventListener('popstate', () => apply(readParam(), { speak: true }));
+    window.addEventListener('popstate', () => transition(readParam()));
 
     filters.hidden = false;
     apply(readParam());

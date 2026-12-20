@@ -30,6 +30,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
   alternates={alternates}
   image={project.image}
   imageAlt={project.alt}
+  breadcrumbs={[
+    { name: 'Orbe Studio', path: `/${locale}/` },
+    { name: labels.indexTitle.replaceAll('*', ''), path: `/${locale}/work/` },
+    { name: project.client, path: `/${locale}/work/${project.slug}/` },
+  ]}
+  schema={{
+    '@type': 'CreativeWork',
+    name: project.client,
+    headline: project.challenge,
+    description: project.challenge,
+    dateCreated: String(project.year),
+    genre: industry,
+    keywords: project.services.join(', '),
+    creator: { '@type': 'Organization', name: 'Orbe Studio' },
+  }}
 >
   <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
   <main id="main" tabindex="-1" class="case">

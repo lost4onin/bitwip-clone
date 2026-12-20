@@ -14,13 +14,14 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Scroll rows**: bands of large type and photos that slide sideways in opposite directions as you scroll
 - **Services**: four disciplines with bullet lists; with a mouse, a photo follows the pointer over the list
 - **Process**: four stages in cards. On large screens the section pins and the cards slide sideways as you scroll, each lighting up as it becomes current
-- **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`). Each card opens its own case-study page
+- **Command palette**: press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac), <kbd>/</kbd>, or the search button in the header to jump to any section, case study, article or page, or to switch theme, switch language or copy the email address. Accents don't matter ("musee" finds "Musée"), matches are highlighted, and it follows the ARIA combobox pattern (`src/components/CommandPalette.astro`)
+- **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`). Changing the filter runs a view transition: cards that stay glide to their new place, the others shrink away or scale in. Each card opens its own case-study page
 - **Case studies**: one page per project at `/[lang]/work/[slug]/`, with the challenge, approach, outcome, key results, the client's quote and a link to the next project
 - **Work index**: every project at `/[lang]/work/` as a list of large names; on hover the others dim and the photo widens. "All work" on a case page returns to that project's row
 - **Living type**: with a mouse, letters of the hero headline and the footer wordmark thin out as the pointer passes over them, using the variable weight axis (`data-lens`, `src/scripts/lens.ts`). Section labels decode from random characters the first time they scroll in (`src/scripts/scramble.ts`); screen readers only get the real text
 - **Colour shift**: as the testimonials reach the middle of the screen, the whole page fades to lime with black type, and back to the theme's colours as you scroll past. Any section can opt in with `data-tone="accent"` (`src/scripts/tone.ts`, palette in `global.css`)
 - **Smooth wheel scrolling**: mouse-wheel steps glide instead of jumping (`src/scripts/smooth-scroll.ts`). Touch, keyboard, scrollbars, zoom and reduced motion keep native scrolling
-- **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a scrolling client logo ticker
+- **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a client logo ticker that speeds up, leans and reverses with the speed and direction of your scrolling
 - **News**: Markdown articles with their own localised pages, showing a reading time, a word-by-word title and a "Keep reading" pair of cards whose photos morph into the next article
 - **FAQ**: an accordion built on native `<details>`
 - **English and French** at `/en/` and `/fr/` (the root redirects by browser language)
@@ -31,7 +32,9 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Contact page**: a project brief at `/[lang]/contact/` with chips for services, budget and launch date. Sending opens the visitor's email app with the brief written out, so there's no backend; without JavaScript the form still sends through the mail app
 - **Menu**: labels rise out of their lines as the menu opens and, on large screens, a photo panel changes with the hovered link
 - **404 page**: the zero is the Orbe ring, and its dot turns to follow the pointer
-- **SEO**: canonical URLs, hreflang, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt`
+- **SEO**: canonical URLs, hreflang, Open Graph and Twitter cards with 1200×630 JPEG images, JSON-LD (Organization, BlogPosting for articles, CreativeWork for case studies, breadcrumbs), `sitemap.xml` and `robots.txt`
+- **Installable**: a web app manifest, PNG and Apple touch icons, and a browser colour that follows the theme and the lime colour shift
+- **Print**: case studies and articles print as clean black-on-white documents, without the header, effects or footer extras, and with article link addresses written out
 - **Accessibility**: skip link, keyboard support, `prefers-reduced-motion` support, no axe violations
 
 ## Getting started
@@ -70,6 +73,8 @@ All copy lives in plain files. Each language has its own copy, and the two must 
 
 **Adding a project:** add an entry to `projects` in both `work.json` files with the same `slug`. Its case-study page and sitemap entry are generated from that entry.
 
+**Social card images:** pages share a 1200×630 JPEG twin of their photo from `public/images/og/`. After adding or changing a `work-*` or `news-*` photo, run `python scripts/og-cards.py` (needs Pillow) to regenerate them.
+
 **Adding an industry filter:** add the label under `industries` in both `work.json` files, then use that key as the `industry` of a project.
 
 ## Project structure
@@ -83,7 +88,9 @@ src/
 ├── lib/i18n.ts   Locales, content loaders, formatting helpers
 ├── pages/        /, /[lang]/, /[lang]/work/, /[lang]/work/[slug]/, /[lang]/contact/, /[lang]/news/[slug]/, 404, sitemap.xml
 ├── scripts/      Shared client scripts (reveal, scroll progress, magnetic buttons, cursor, rolling labels, page tone, smooth wheel scrolling, weight lens, decoding labels)
-└── styles/       Global tokens, reset and utilities
+└── styles/       Global tokens, reset, utilities and print styles
+public/           Images, video, icons, manifest, robots.txt
+scripts/          og-cards.py: makes the social card JPEGs
 ```
 
 ## Credits

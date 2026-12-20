@@ -27,6 +27,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
   title={`${plainTitle} — Orbe Studio`}
   description={lede}
   alternates={alternates}
+  breadcrumbs={[
+    { name: 'Orbe Studio', path: `/${locale}/` },
+    { name: plainTitle, path: `/${locale}/work/` },
+  ]}
+  schema={{ '@type': 'CollectionPage', name: plainTitle }}
 >
   <!-- Case pages link back to /work/#slug: hold the first paint until the
        list is parsed, so the page opens on that row and its photo morphs home. -->

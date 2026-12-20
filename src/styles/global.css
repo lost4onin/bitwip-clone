@@ -610,3 +610,110 @@ main > .section .section-head > .eyebrow::after {
     visibility: hidden;
   }
 }
+
+/* ---------- Print ----------
+   Case studies and articles print as plain documents: black on white, no
+   chrome or effects, every block visible, link targets written out. */
+@media print {
+  :root,
+  :root[data-theme='light'],
+  :root[data-tone='accent'] {
+    --bg: #fff;
+    --bg-elev: #fff;
+    --fg: #000;
+    --fg-muted: #444;
+    --line: #ccc;
+    --accent: #000;
+    --accent-ink: #fff;
+    --accent-text: #000;
+    transition: none;
+  }
+
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  body::after,
+  .site-header,
+  .palette,
+  .cursor,
+  .intro,
+  .skip-link,
+  .back,
+  .article-foot,
+  .more,
+  .next,
+  .footer-cta,
+  .footer-grid,
+  .footer-wordmark {
+    display: none !important;
+  }
+
+  /* !important: the footer's own scoped styles are more specific. */
+  .site-footer {
+    margin: 0 !important;
+    padding-block: 0 !important;
+    border: 0 !important;
+  }
+
+  .site-footer::before,
+  .site-footer::after {
+    display: none;
+  }
+
+  .footer-bottom {
+    margin-top: 2rem;
+  }
+
+  .footer-bottom a[href='#main'] {
+    display: none;
+  }
+
+  .js [data-reveal],
+  .js .split[data-reveal] .word > span {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .scroll-zoom img {
+    scale: 1 !important;
+    transform: none !important;
+  }
+
+  img,
+  figure,
+  blockquote,
+  li {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+
+  .prose a[href^='http']::after,
+  .prose a[href^='/']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    color: var(--fg-muted);
+    word-break: break-all;
+  }
+}

@@ -20,7 +20,7 @@ const shapes: Record<string, string> = {
 };
 ---
 
-<div class="ticker" data-reveal>
+<div class="ticker" data-reveal data-ticker>
   <h3 class="visually-hidden">{label}</h3>
   <div class="ticker-track">
     {
@@ -55,13 +55,15 @@ const shapes: Record<string, string> = {
     animation: ticker 38s linear infinite;
   }
 
-  .ticker:hover .ticker-track {
+  .ticker:not(.is-linked):hover .ticker-track {
     animation-play-state: paused;
   }
 
   .ticker-list {
     display: flex;
     flex: none;
+    /* Leans into fast scrolling (set by the script below). */
+    transform: skewX(var(--ticker-skew, 0deg));
   }
 
   .ticker-item {
@@ -110,3 +112,56 @@ const shapes: Record<string, string> = {
     }
   }
 </style>
+
+<script>
+  /*
+   * Scroll-linked speed: the CSS animation keeps running on its own, and
+   * while the ticker is on screen its playbackRate follows how fast and in
+   * which direction the page scrolls (scrolling up runs it backwards).
+   * Nothing happens with reduced motion, where the CSS animation is off.
+   */
+  const ticker = document.querySelector<HTMLElement>('[data-ticker]');
+  const track = ticker?.querySelector<HTMLElement>('.ticker-track');
+  const animation = track?.getAnimations()[0];
+
+  if (ticker && track && animation) {
+    let frame = 0;
+    let lastY = scrollY;
+    let direction = 1;
+    let rate = 1;
+    let skew = 0;
+    let hovered = false;
+
+    const tick = () => {
+      const delta = scrollY - lastY;
+      lastY = scrollY;
+      if (delta !== 0) direction = Math.sign(delta);
+      // About 1x at rest, up to 6x on a hard flick.
+      const boost = Math.min(Math.abs(delta) / 12, 5);
+      const target = hovered ? 0 : direction * (1 + boost);
+      rate += (target - rate) * 0.08;
+      animation.playbackRate = Math.abs(rate) < 0.01 ? 0.01 * direction : rate;
+      skew += (Math.max(-8, Math.min(8, -delta * 0.3)) - skew) * 0.15;
+      track.style.setProperty('--ticker-skew', `${skew.toFixed(2)}deg`);
+      frame = requestAnimationFrame(tick);
+    };
+
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      // Off screen: settle at cruising speed so it never comes back mid-lean.
+      rate = direction;
+      skew = 0;
+      animation.playbackRate = rate;
+      track.style.setProperty('--ticker-skew', '0deg');
+      if (entry.isIntersecting) {
+        lastY = scrollY;
+        frame = requestAnimationFrame(tick);
+      }
+    }).observe(ticker);
+
+    // Hovering eases it to a stop instead of the CSS pause snapping.
+    ticker.classList.add('is-linked');
+    ticker.addEventListener('pointerenter', () => (hovered = true));
+    ticker.addEventListener('pointerleave', () => (hovered = false));
+  }
+</script>

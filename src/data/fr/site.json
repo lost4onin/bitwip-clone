@@ -53,6 +53,28 @@
       "light": "Clair"
     }
   },
+  "palette": {
+    "open": "Rechercher",
+    "title": "Rechercher sur le site",
+    "placeholder": "Projets, articles, rubriques…",
+    "groups": {
+      "sections": "Rubriques",
+      "projects": "Études de cas",
+      "articles": "Articles",
+      "pages": "Pages",
+      "actions": "Actions"
+    },
+    "theme": "Passer au thème {theme}",
+    "language": "Lire cette page en {language}",
+    "copy": "Copier l'adresse e-mail",
+    "copied": "Adresse e-mail copiée",
+    "empty": "Aucun résultat pour « {query} ».",
+    "count": {
+      "one": "{count} résultat",
+      "other": "{count} résultats"
+    },
+    "hint": "Flèches pour se déplacer, Entrée pour ouvrir, Échap pour fermer."
+  },
   "hero": {
     "eyebrow": "Studio créatif & tech indépendant — depuis 2012",
     "before": "Là où la tech",

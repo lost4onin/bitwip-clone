@@ -53,6 +53,28 @@
       "light": "Light"
     }
   },
+  "palette": {
+    "open": "Search",
+    "title": "Search the site",
+    "placeholder": "Search projects, articles, sections…",
+    "groups": {
+      "sections": "Sections",
+      "projects": "Case studies",
+      "articles": "Articles",
+      "pages": "Pages",
+      "actions": "Actions"
+    },
+    "theme": "Switch to {theme} theme",
+    "language": "Read this page in {language}",
+    "copy": "Copy the email address",
+    "copied": "Email address copied",
+    "empty": "Nothing matches “{query}”.",
+    "count": {
+      "one": "{count} result",
+      "other": "{count} results"
+    },
+    "hint": "Use the arrow keys to move, Enter to open, Escape to close."
+  },
   "hero": {
     "eyebrow": "Independent creative-tech studio — since 2012",
     "before": "Where tech",
