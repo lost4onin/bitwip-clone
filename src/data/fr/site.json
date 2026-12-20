@@ -79,7 +79,8 @@
     "eyebrow": "Studio créatif & tech indépendant — depuis 2012",
     "before": "Là où la tech",
     "after": "rencontre la créativité",
-    "videoLabel": "Showreel : courte boucle vidéo d'une fleur qui s'ouvre",
+    "videoLabel": "Bande démo : les photos de nos projets, l'une après l'autre",
+    "nowShowing": "À l'écran",
     "pauseVideo": "Mettre le showreel en pause",
     "playVideo": "Lire le showreel",
     "intro": "Nous concevons et développons des produits numériques, des marques et des expériences que l'on prend plaisir à utiliser.",
@@ -92,8 +93,7 @@
   "showreel": {
     "label": "Showreel",
     "before": "Show",
-    "after": "reel",
-    "caption": "Quelques instants choisis, 2012–2026"
+    "after": "reel"
   },
   "footer": {
     "headline": "Un projet en *tête ?*",

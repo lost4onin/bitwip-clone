@@ -160,48 +160,57 @@ if (breadcrumbs?.length) {
     </script>
     <!--
       Page transitions. A card (`data-vt-card`) holds a link and a photo with a
-      `data-vt-name`. Only the card being opened, or returned to, gets that
-      name as its view-transition-name, so its photo morphs into the next
+      `data-vt-name`; a link outside a card can point at its photo with
+      `data-vt-media="<selector>"`. Only the one being opened, or returned to,
+      gets that name as its view-transition-name, so its photo morphs into the next
       page's header image while the other photos stay out of the transition.
       Inline in <head> so the pagereveal listener exists before first render.
     -->
     <script is:inline>
       (function () {
-        var nameCard = function (card) {
+        var LINKS = '[data-vt-card] a[href], a[data-vt-media]';
+        var mediaFor = function (link) {
+          var selector = link.dataset.vtMedia;
+          return selector
+            ? document.querySelector(selector)
+            : link.closest('[data-vt-card]').querySelector('[data-vt-name]');
+        };
+        var nameMedia = function (media) {
           // Clear any name left over from an earlier visit (back/forward cache).
           document.querySelectorAll('[data-vt-name]').forEach(function (el) {
             el.style.viewTransitionName = '';
           });
-          var media = card && card.querySelector('[data-vt-name]');
-          if (media) media.style.viewTransitionName = media.dataset.vtName;
-          return media;
+          if (media && media.dataset.vtName) media.style.viewTransitionName = media.dataset.vtName;
         };
 
-        // Opening: the card that was clicked (clicks on its link bubble up here).
+        // Opening: the link that was clicked.
         document.addEventListener('click', function (event) {
-          var link = event.target.closest && event.target.closest('[data-vt-card] a[href]');
-          if (link) nameCard(link.closest('[data-vt-card]'));
+          var link = event.target.closest && event.target.closest(LINKS);
+          if (link) nameMedia(mediaFor(link));
         });
 
-        // Returning: the card that links to the page we came from, for this transition only.
+        // Returning: the photo that stands for the page we came from, for this transition only.
         window.addEventListener('pagereveal', function (event) {
           var from = window.navigation && navigation.activation && navigation.activation.from;
           if (!event.viewTransition || !from) return;
-          var links = Array.prototype.filter.call(document.querySelectorAll('[data-vt-card] a[href]'), function (link) {
-            return link.href === from.url;
+          var links = Array.prototype.filter.call(document.querySelectorAll(LINKS), function (link) {
+            return link.href === from.url && mediaFor(link);
           });
-          if (!links.length) return;
-          // A project can have several cards (Work, testimonials): use the one on screen.
+          // A project can appear several times (reel, Work, testimonials): use the one on screen.
           var onScreen = links.filter(function (link) {
-            var box = link.closest('[data-vt-card]').getBoundingClientRect();
+            var box = mediaFor(link).getBoundingClientRect();
             return box.bottom > 0 && box.top < innerHeight && getComputedStyle(link).visibility === 'visible';
           });
-          var media = nameCard((onScreen[0] || links[0]).closest('[data-vt-card]'));
-          if (media) {
-            event.viewTransition.finished.finally(function () {
-              media.style.viewTransitionName = '';
-            });
-          }
+          var cards = links.filter(function (link) {
+            return !link.dataset.vtMedia;
+          });
+          var link = onScreen[0] || cards[0];
+          if (!link) return;
+          var media = mediaFor(link);
+          nameMedia(media);
+          event.viewTransition.finished.finally(function () {
+            media.style.viewTransitionName = '';
+          });
         });
       })();
     </script>

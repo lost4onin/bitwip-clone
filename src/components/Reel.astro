@@ -1,0 +1,112 @@
+---
+/**
+ * The photos of the project reel, stacked in one frame. The section around it
+ * adds the captions, progress bars and pause button (see scripts/reel.ts).
+ * Decorative: the captions say which project is on screen.
+ */
+import type { getShots } from '../lib/reel';
+
+interface Props {
+  shots: ReturnType<typeof getShots>;
+  /** Load the first photo straight away (for the hero). */
+  priority?: boolean;
+}
+
+const { shots, priority = false } = Astro.props;
+
+// The showreel opens as a small window onto the middle of an enlarged photo.
+// `--x` / `--y` slide the subject into that window, as far as the enlargement
+// allows without baring an edge; the section scales them down as it grows.
+const shift = (at: number) => `${Math.max(-14, Math.min(14, 50 - at))}%`;
+---
+
+<span class="shots">
+  {
+    shots.map((shot, i) => (
+      <img
+        class:list={['shot', { 'is-current': i === 0 }]}
+        src={shot.image}
+        alt=""
+        width="1200"
+        height="900"
+        loading={priority && i === 0 ? 'eager' : 'lazy'}
+        decoding="async"
+        data-reel-shot
+        data-tint={shot.tint}
+        data-vt={shot.vtName}
+        style={`object-position:${shot.focus[0]}% ${shot.focus[1]}%;--x:${shift(shot.focus[0])};--y:${shift(shot.focus[1])}`}
+      />
+    ))
+  }
+</span>
+
+<style>
+  .shots {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .shot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    translate: calc(var(--reframe, 0) * var(--x)) calc(var(--reframe, 0) * var(--y));
+    visibility: hidden;
+  }
+
+  /* The outgoing photo stays underneath while the next one wipes over it. */
+  .shot.is-previous {
+    visibility: visible;
+  }
+
+  .shot.is-current {
+    z-index: 1;
+    visibility: visible;
+    animation: cut-up 750ms var(--ease-out);
+  }
+
+  .shot.is-current:nth-child(3n + 2) {
+    animation-name: cut-left;
+  }
+
+  .shot.is-current:nth-child(3n) {
+    animation-name: cut-down;
+  }
+
+  @keyframes cut-up {
+    from {
+      clip-path: inset(100% 0 0 0);
+      scale: 1.25;
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes cut-left {
+    from {
+      clip-path: inset(0 0 0 100%);
+      scale: 1.25;
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes cut-down {
+    from {
+      clip-path: inset(0 0 100% 0);
+      scale: 1.25;
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/reel';
+</script>

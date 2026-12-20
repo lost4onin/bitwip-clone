@@ -1,0 +1,43 @@
+---
+/** Pause / play button for a project reel. Hidden until scripts/reel.ts runs. */
+interface Props {
+  pause: string;
+  play: string;
+}
+
+const { pause, play } = Astro.props;
+---
+
+<button
+  class="icon-btn reel-toggle"
+  type="button"
+  data-reel-toggle
+  aria-label={pause}
+  data-label-pause={pause}
+  data-label-play={play}
+  hidden
+>
+  <svg class="icon-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+    <rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"></rect>
+    <rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"></rect>
+  </svg>
+  <svg class="icon-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+    <path d="M3 1.5v11l9.5-5.5z" fill="currentColor"></path>
+  </svg>
+</button>
+
+<style>
+  .reel-toggle {
+    flex: none;
+  }
+
+  .reel-toggle[hidden],
+  .reel-toggle .icon-play,
+  .reel-toggle.is-paused .icon-pause {
+    display: none;
+  }
+
+  .reel-toggle.is-paused .icon-play {
+    display: block;
+  }
+</style>

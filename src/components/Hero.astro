@@ -1,68 +1,83 @@
 ---
+import Reel from './Reel.astro';
+import ReelToggle from './ReelToggle.astro';
 import { getContent, type Locale } from '../lib/i18n';
+import { getShots } from '../lib/reel';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const { hero } = getContent(locale).site;
+const { site, work } = getContent(locale);
+const { hero } = site;
+const shots = getShots(locale);
 
 // The last word of the headline is set in the italic serif for contrast.
 const afterWords = hero.after.split(' ');
-const accentWord = afterWords.pop();
-const afterRest = afterWords.join(' ');
+const accentWord = afterWords.pop()!;
 
-// Sans-serif words are split into letters for the weight lens
-// (src/scripts/lens.ts); each word stays unbreakable.
-const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) => [...word]);
+// Words are split into letters for the entrance and the weight lens
+// (src/scripts/lens.ts); each word stays unbreakable. `n` numbers the
+// letters across the whole headline so they rise one after another.
+let n = 0;
+const split = (words: string[]) => words.map((word) => [...word].map((letter) => ({ letter, n: n++ })));
+const before = split(hero.before.split(' '));
+const after = split(afterWords);
+const [accent] = split([accentWord]);
+
+// Type size: the second line fills the width on wide screens, the longest
+// stacked line does on phones. Both are estimated from letter counts.
+const wideEms = (afterWords.join(' ').length * 0.3 + accentWord.length * 0.455 + 0.25).toFixed(2);
+const stackEms = (Math.max(hero.before.length, afterWords.join(' ').length, accentWord.length) * 0.475).toFixed(2);
 ---
 
-<section class="hero" data-scroll="exit" aria-labelledby="hero-title">
-  <div class="container">
+<section class="hero" data-scroll="exit" data-reel="2600" aria-labelledby="hero-title">
+  <div class="container hero-inner">
     <p class="eyebrow hero-line" style="--d:0">{hero.eyebrow}</p>
 
-    <h1 class="hero-title" id="hero-title" data-lens="200">
+    <h1 class="hero-title" id="hero-title" data-lens="200" style={`--wide:${wideEms};--stack:${stackEms}`}>
       {/* Screen readers get the sentence; the letter-split lines are visual only. */}
       <span class="visually-hidden">{hero.before} {hero.after}</span>
-      <span class="hero-line" style="--d:1" aria-hidden="true">
-        {
-          lensWords(hero.before).map((letters, i) => (
-            <Fragment>
-              {i > 0 && ' '}
-              <span class="lens-word">
-                {letters.map((letter) => (
-                  <span data-lens-l>{letter}</span>
-                ))}
-              </span>
-            </Fragment>
-          ))
-        }
+      <span class="row row--first" aria-hidden="true">
+        <span class="words">
+          {before.map((letters) => (
+            <span class="word-mask">{letters.map(({ letter, n }) => <span data-lens-l style={`--n:${n}`}>{letter}</span>)}</span>
+          ))}
+        </span>
+        <span class="pill" data-reel-media data-reel-hold data-cursor={work.case.view}>
+          <Reel shots={shots} priority />
+        </span>
       </span>
-      <span class="reel hero-line" style="--d:2" aria-hidden="true">
-        <video data-showreel muted loop playsinline preload="metadata" disablepictureinpicture tabindex="-1">
-          <source src="/media/showreel.webm" type="video/webm" />
-          <source src="/media/showreel.mp4" type="video/mp4" />
-        </video>
-      </span>
-      <span class="hero-line" style="--d:3" aria-hidden="true">
-        {
-          lensWords(afterRest).map((letters) => (
-            <Fragment>
-              <span class="lens-word">
-                {letters.map((letter) => (
-                  <span data-lens-l>{letter}</span>
-                ))}
-              </span>{' '}
-            </Fragment>
-          ))
-        }
-        <em class="serif">{accentWord}</em>
+      <span class="row row--second" aria-hidden="true">
+        <span class="words">
+          {after.map((letters) => (
+            <span class="word-mask">{letters.map(({ letter, n }) => <span data-lens-l style={`--n:${n}`}>{letter}</span>)}</span>
+          ))}
+        </span>
+        <em class="serif word-mask">{accent.map(({ letter, n }) => <span style={`--n:${n}`}>{letter}</span>)}</em>
       </span>
     </h1>
 
-    <div class="hero-foot hero-line" style="--d:4">
+    <div class="hero-foot hero-line" style="--d:5">
       <p class="hero-intro">{hero.intro}</p>
+
+      <div class="now" data-reel-hold>
+        <p class="now-label">{hero.nowShowing}</p>
+        <div class="now-items">
+          {
+            shots.map((shot, i) => (
+              <p class:list={['now-item', { 'is-current': i === 0 }]} data-reel-item>
+                <a href={shot.href} data-vt-media=".pill">{shot.client}</a>
+                <span class="now-meta">{shot.industry}, {shot.year}</span>
+              </p>
+            ))
+          }
+        </div>
+        <p class="bars" aria-hidden="true">
+          {shots.map(() => <span class="bar"><span data-reel-bar /></span>)}
+        </p>
+      </div>
 
       <div class="hero-actions">
         <a class="btn" href="#work" data-magnetic>
@@ -71,54 +86,49 @@ const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) =
             <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
         </a>
-
-        <button
-          class="icon-btn reel-toggle"
-          type="button"
-          data-showreel-toggle
-          aria-label={hero.pauseVideo}
-          data-label-pause={hero.pauseVideo}
-          data-label-play={hero.playVideo}
-          hidden
-        >
-          <svg class="icon-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-            <rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"></rect>
-            <rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"></rect>
-          </svg>
-          <svg class="icon-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-            <path d="M3 1.5v11l9.5-5.5z" fill="currentColor"></path>
-          </svg>
-        </button>
+        <ReelToggle pause={hero.pauseVideo} play={hero.playVideo} />
       </div>
     </div>
-    <p class="visually-hidden">{hero.videoLabel}</p>
   </div>
 </section>
 
 <style>
   .hero {
-    /* The glow hangs past the right edge; without this the page could scroll sideways. */
+    --t0: 80ms;
+    /* The glow hangs past the right edge and the headline slides out sideways. */
     overflow-x: clip;
     position: relative;
     isolation: isolate;
     display: flex;
-    align-items: flex-end;
     /* Leave room for the office clocks to peek in below the fold */
     min-height: calc(100svh - 7.5rem);
-    padding-block: 8rem clamp(2.5rem, 5vw, 4rem);
+    padding-block: 6.5rem clamp(1.75rem, 3.5vw, 2.75rem);
+    transition: --tint 1.4s ease;
   }
 
-  /* A soft accent glow fills the open space beside the headline. */
+  /* After the first-visit intro, everything starts as its curtain lifts. */
+  :global(html.has-intro) .hero {
+    --t0: 1500ms;
+  }
+
+  /* Label at the top, actions at the bottom, headline centred in what is left. */
+  .hero-inner {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* A wide glow in the colour of the project on screen. */
   .hero::before {
     content: '';
     position: absolute;
     z-index: -1;
-    top: -20%;
-    right: -15%;
-    width: min(70rem, 90vw);
+    top: -25%;
+    right: -18%;
+    width: min(84rem, 115vw);
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, var(--glow), transparent 70%);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 30%, transparent), transparent 72%);
     pointer-events: none;
   }
 
@@ -130,26 +140,43 @@ const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) =
 
   @keyframes glow-drift {
     to {
-      translate: -8% 6%;
+      translate: -10% 8%;
       scale: 1.12;
     }
   }
 
+  /* ---------- Headline ---------- */
   .hero-title {
-    margin-block: 1.75rem clamp(2.5rem, 6vw, 5rem);
-    font-size: var(--fs-display);
-    line-height: 0.92;
+    margin-block: auto;
+    padding-block: 1.5rem clamp(1.75rem, 3.5vw, 3rem);
+    font-size: min(100cqi / var(--wide), 24svh);
+    line-height: 0.98;
     letter-spacing: -0.055em;
     text-wrap: initial;
   }
 
-  .hero-title > span {
-    display: inline-block;
-    vertical-align: middle;
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.14em;
   }
 
-  .lens-word {
+  .words {
+    display: flex;
+    flex: none;
+    gap: 0.2em;
+  }
+
+  .word-mask {
+    display: inline-block;
     white-space: nowrap;
+    /* Hides the letters before they rise, with room for tails and swashes. */
+    clip-path: inset(-0.1em -0.25em -0.2em);
+  }
+
+  .word-mask > span {
+    display: inline-block;
   }
 
   .hero-title .serif {
@@ -158,52 +185,54 @@ const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) =
     color: var(--accent-text);
   }
 
-  /* The showreel sits inside the headline as a rounded "pill" */
-  .reel {
-    width: 1.9em;
-    height: 0.82em;
-    margin-inline: 0.06em 0.12em;
+  /* The reel fills whatever the first line leaves free. */
+  .pill {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 0.76em;
     border-radius: var(--radius-pill);
     overflow: hidden;
-    background: var(--accent);
-    transform: translateY(-0.04em);
+    background: var(--bg-elev);
+    cursor: pointer;
   }
 
-  /* Phones: the pill can't share a line with the words, so it becomes a
-     full-width band of footage between the two lines. */
+  /* Phones: one word group per line, as large as the longest one allows. */
   @media (max-width: 40em) {
-    .reel {
-      display: block;
+    .hero-title {
+      padding-block: 1rem 1.25rem;
+      font-size: calc(100cqi / var(--stack));
+      line-height: 1;
+    }
+
+    .row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    .pill {
+      flex: none;
       width: 100%;
-      height: 1.05em;
-      margin: 0.1em 0 -0.03em;
-      transform: none;
+      height: clamp(6rem, 14svh, 10rem);
+      margin-block: 0.12em 0.04em;
+      border-radius: 2rem;
+    }
+
+    .hero-title .serif {
+      align-self: flex-end;
+      margin-top: -0.08em;
+      font-size: 1.24em;
     }
   }
 
-  .reel video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--dur-slow) var(--ease-out);
-  }
-
-  .reel:hover video {
-    transform: scale(1.08);
-  }
-
+  /* ---------- Foot: intro, what is on screen, actions ---------- */
   .hero-foot {
     display: grid;
-    gap: 2rem;
+    gap: 1.75rem 3rem;
     align-items: end;
-    padding-top: 2rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--line);
-  }
-
-  @media (min-width: 48em) {
-    .hero-foot {
-      grid-template-columns: 1fr auto;
-    }
   }
 
   .hero-intro {
@@ -213,77 +242,167 @@ const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) =
     color: var(--fg-muted);
   }
 
+  @media (max-width: 40em) {
+    .hero-foot {
+      row-gap: 1.15rem;
+      padding-top: 1.15rem;
+    }
+  }
+
+  @media (min-width: 48em) {
+    .hero-foot {
+      grid-template-columns: 1fr auto;
+    }
+
+    .hero-intro {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .hero-foot {
+      grid-template-columns: 1fr minmax(16rem, 20rem) auto;
+    }
+
+    .hero-intro {
+      grid-column: auto;
+    }
+  }
+
+  .now-label,
+  .now-meta {
+    font-size: var(--fs-xs);
+    color: var(--fg-muted);
+  }
+
+  .now-items {
+    display: grid;
+    margin-block: 0.15rem 0.7rem;
+  }
+
+  .now-item {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    visibility: hidden;
+  }
+
+  .now-item.is-current {
+    visibility: visible;
+    animation: now-in 600ms var(--ease-out);
+  }
+
+  @keyframes now-in {
+    from {
+      opacity: 0;
+      translate: 0 0.8em;
+    }
+  }
+
+  .now-item a {
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .bars {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .bar {
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+  }
+
+  .bar > span {
+    display: block;
+    height: 100%;
+    background: var(--fg);
+    scale: 0 1;
+    transform-origin: 0 50%;
+  }
+
+  .bar > span:global(.is-done) {
+    scale: 1;
+  }
+
   .hero-actions {
     display: flex;
     align-items: center;
     gap: 0.75rem;
   }
 
-  .reel-toggle .icon-play,
-  .reel-toggle.is-paused .icon-pause {
-    display: none;
-  }
-
-  .reel-toggle.is-paused .icon-play {
-    display: block;
-  }
-
-  /* Leaving the hero: the content zooms out and fades while the
-     showreel pill zooms further into its footage. */
+  /* ---------- Leaving: the two lines slide apart, the reel zooms in ---------- */
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .hero > .container {
-      transform-origin: 50% 100%;
-      scale: calc(1 - var(--progress, 0) * 0.14);
-      opacity: calc(1 - var(--progress, 0) * 1.3);
+    :global(.js) .row--first {
+      translate: calc(var(--progress, 0) * -22cqi);
     }
 
-    :global(.js) .reel video {
-      scale: calc(1 + var(--progress, 0) * 0.8);
+    :global(.js) .row--second {
+      translate: calc(var(--progress, 0) * 22cqi);
+    }
+
+    :global(.js) .hero-inner {
+      opacity: calc(1 - var(--progress, 0) * 1.2);
+    }
+
+    :global(.js) .pill :global(.shots) {
+      scale: calc(1 + var(--progress, 0) * 0.5);
     }
   }
 
-  /* Entrance: lines rise into place on first load */
+  /* ---------- Entrance ---------- */
   :global(.js) .hero-line {
     animation: hero-rise var(--dur-slow) var(--ease-out) both;
-    animation-delay: calc(100ms + var(--d, 0) * 110ms);
+    animation-delay: calc(var(--t0) + var(--d, 0) * 110ms);
   }
 
-  /* After the first-visit intro, the lines rise as its curtain lifts. */
-  :global(html.has-intro) .hero-line {
-    animation-delay: calc(1550ms + var(--d, 0) * 110ms);
+  :global(.js) .word-mask > span {
+    animation: letter-rise 1s var(--ease-out) both;
+    animation-delay: calc(var(--t0) + var(--n) * 28ms);
+  }
+
+  :global(.js) .pill {
+    animation: pill-open 1.2s var(--ease-out) both;
+    animation-delay: calc(var(--t0) + 320ms);
   }
 
   @keyframes hero-rise {
     from {
       opacity: 0;
-      transform: translateY(0.6em);
+      transform: translateY(1.5rem);
+    }
+  }
+
+  @keyframes letter-rise {
+    from {
+      transform: translateY(1.35em) rotate(8deg);
+    }
+  }
+
+  @keyframes pill-open {
+    from {
+      clip-path: inset(0 100% 0 0 round 10rem);
+    }
+    to {
+      clip-path: inset(0 round 2rem);
+    }
+  }
+
+  @media (min-width: 40.01em) {
+    @keyframes pill-open {
+      from {
+        clip-path: inset(0 100% 0 0 round 10rem);
+      }
+      to {
+        clip-path: inset(0 round 10rem);
+      }
     }
   }
 </style>
-
-<script>
-  const video = document.querySelector<HTMLVideoElement>('[data-showreel]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-showreel-toggle]');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  if (video && toggle) {
-    toggle.hidden = false;
-
-    const sync = () => {
-      const paused = video.paused;
-      toggle.classList.toggle('is-paused', paused);
-      toggle.setAttribute('aria-label', paused ? toggle.dataset.labelPlay! : toggle.dataset.labelPause!);
-    };
-
-    const play = () => video.play().catch(() => sync());
-
-    // Autoplay only when the visitor hasn't asked for reduced motion.
-    if (!reduceMotion.matches) play();
-    sync();
-
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
-    toggle.addEventListener('click', () => (video.paused ? play() : video.pause()));
-    reduceMotion.addEventListener('change', (e) => e.matches && video.pause());
-  }
-</script>

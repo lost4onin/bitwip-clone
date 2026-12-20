@@ -73,6 +73,7 @@
 @property --line { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --accent { syntax: '<color>'; inherits: true; initial-value: #d4ff3f; }
 @property --accent-ink { syntax: '<color>'; inherits: true; initial-value: #0b0b0c; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: #d4ff3f; }
 @property --accent-text { syntax: '<color>'; inherits: true; initial-value: #d4ff3f; }
 
 :root {

@@ -1,48 +1,48 @@
 ---
+import Reel from './Reel.astro';
+import ReelToggle from './ReelToggle.astro';
 import { getContent, type Locale } from '../lib/i18n';
+import { getShots } from '../lib/reel';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const { showreel, hero } = getContent(locale).site;
+const { site, work } = getContent(locale);
+const { showreel, hero } = site;
+const shots = getShots(locale);
 ---
 
-<section class="showreel" data-scroll="pin" aria-label={showreel.label}>
+<section class="showreel" data-scroll="pin" data-reel="1900" aria-label={showreel.label}>
   <div class="showreel-stage">
-    <div class="showreel-frame">
-      <video data-reel muted loop playsinline preload="none" poster="/media/showreel-poster.webp" disablepictureinpicture tabindex="-1" aria-hidden="true">
-        <source src="/media/showreel.webm" type="video/webm" />
-        <source src="/media/showreel.mp4" type="video/mp4" />
-      </video>
+    <div class="showreel-frame" data-reel-media data-cursor={work.case.view}>
+      <Reel shots={shots} />
     </div>
 
     <p class="showreel-word showreel-word--before" aria-hidden="true">{showreel.before}</p>
     <p class="showreel-word showreel-word--after" aria-hidden="true"><em class="serif">{showreel.after}</em></p>
 
     <div class="showreel-foot">
-      <p class="showreel-caption">
-        <span class="visually-hidden">{hero.videoLabel}. </span>
-        {showreel.caption}
-      </p>
-      <button
-        class="icon-btn showreel-toggle"
-        type="button"
-        data-reel-toggle
-        aria-label={hero.playVideo}
-        data-label-pause={hero.pauseVideo}
-        data-label-play={hero.playVideo}
-        hidden
-      >
-        <svg class="icon-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-          <rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"></rect>
-          <rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"></rect>
-        </svg>
-        <svg class="icon-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-          <path d="M3 1.5v11l9.5-5.5z" fill="currentColor"></path>
-        </svg>
-      </button>
+      <p class="visually-hidden">{hero.videoLabel}.</p>
+      <div class="titles" data-reel-hold>
+        {
+          shots.map((shot, i) => (
+            <p class:list={['title', { 'is-current': i === 0 }]} data-reel-item>
+              <span class="title-meta">{shot.industry}, {shot.year}</span>
+              <a class="title-link" href={shot.href} data-vt-media=".showreel-frame">
+                <span class="title-mask"><span>{shot.client}</span></span>
+              </a>
+            </p>
+          ))
+        }
+      </div>
+      <div class="showreel-controls">
+        <p class="bars" aria-hidden="true">
+          {shots.map(() => <span class="bar"><span data-reel-bar /></span>)}
+        </p>
+        <ReelToggle pause={hero.pauseVideo} play={hero.playVideo} />
+      </div>
     </div>
   </div>
 </section>
@@ -57,16 +57,12 @@ const { showreel, hero } = getContent(locale).site;
   }
 
   .showreel-frame {
+    position: relative;
     overflow: hidden;
+    cursor: pointer;
     aspect-ratio: 16 / 9;
     border-radius: var(--radius);
-    background: var(--accent);
-  }
-
-  .showreel-frame video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    background: var(--bg-elev);
   }
 
   .showreel-word {
@@ -74,29 +70,85 @@ const { showreel, hero } = getContent(locale).site;
   }
 
   .showreel-foot {
+    margin-top: 1.5rem;
+  }
+
+  .titles {
+    display: grid;
+  }
+
+  .title {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .title.is-current {
+    visibility: visible;
+  }
+
+  .title-meta {
+    display: block;
+    font-size: var(--fs-sm);
+  }
+
+  .title-link {
+    display: inline-block;
+    font-size: clamp(2.75rem, 14.5vw, 15rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    text-decoration: none;
+  }
+
+  /* Each name rises out of its line as its photo cuts in. */
+  .title-mask {
+    display: inline-block;
+    clip-path: inset(-0.1em -0.1em -0.15em);
+  }
+
+  .title-mask > span {
+    display: inline-block;
+  }
+
+  .title.is-current .title-mask > span {
+    animation: title-in 750ms var(--ease-out);
+  }
+
+  @keyframes title-in {
+    from {
+      translate: 0 1.3em;
+    }
+  }
+
+  .showreel-controls {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    gap: 1.5rem;
     margin-top: 1rem;
   }
 
-  .showreel-caption {
-    font-size: var(--fs-sm);
-    color: var(--fg-muted);
+  .bars {
+    display: flex;
+    flex: 1;
+    gap: 0.4rem;
   }
 
-  .showreel-toggle {
-    background: var(--bg);
+  .bar {
+    flex: 1;
+    height: 2px;
+    background: color-mix(in srgb, currentColor 30%, transparent);
   }
 
-  .showreel-toggle .icon-play,
-  .showreel-toggle.is-paused .icon-pause {
-    display: none;
-  }
-
-  .showreel-toggle.is-paused .icon-play {
+  .bar > span {
     display: block;
+    height: 100%;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: 0 50%;
+  }
+
+  .bar > span:global(.is-done) {
+    scale: 1;
   }
 
   /* ---------- Pinned zoom scene ---------- */
@@ -139,7 +191,8 @@ const { showreel, hero } = getContent(locale).site;
     }
 
     /* The window zooms in while the footage inside eases out of a close crop. */
-    :global(.js) .showreel-frame video {
+    :global(.js) .showreel-frame :global(.shots) {
+      --reframe: var(--shrink);
       scale: calc(1.4 - var(--grow) * 0.4);
       will-change: scale;
     }
@@ -191,61 +244,38 @@ const { showreel, hero } = getContent(locale).site;
     }
 
     :global(.js) .showreel-foot {
+      --shown: clamp(0, (var(--progress, 0) - 0.5) * 7, 1);
       position: absolute;
       inset: auto 0 0;
       margin: 0;
-      padding: clamp(1.25rem, 3vw, 2.5rem);
+      padding: 30vh var(--gutter) clamp(1.25rem, 3vw, 2.5rem);
+      color: #fff;
+      background: linear-gradient(
+        transparent,
+        rgb(0 0 0 / calc(var(--shown) * 0.55)) 42%,
+        rgb(0 0 0 / calc(var(--shown) * 0.8))
+      );
+      /* Clicks on the photo go through to the frame. */
+      pointer-events: none;
     }
 
-    /* The caption appears once the video fills the screen. */
-    :global(.js) .showreel-caption {
-      color: #fff;
-      font-size: var(--fs-base);
-      text-shadow: 0 1px 12px rgb(0 0 0 / 0.5);
-      opacity: clamp(0, (var(--progress, 0) - 0.55) * 6, 1);
+    :global(.js) .showreel-foot :is(a, :global(button)) {
+      pointer-events: auto;
+    }
+
+    /* The button has to read on the page and on any photo. */
+    :global(.js) .showreel-foot :global(.reel-toggle:not(:hover)) {
+      background: rgb(11 11 12 / 0.6);
+    }
+
+    /* The names arrive once the photo fills the screen. */
+    :global(.js) :is(.titles, .bars) {
+      opacity: var(--shown);
+      translate: 0 calc((1 - var(--shown)) * 2rem);
+    }
+
+    :global(.js) .titles:focus-within {
+      opacity: 1;
     }
   }
 </style>
-
-<script>
-  const section = document.querySelector<HTMLElement>('.showreel');
-  const video = document.querySelector<HTMLVideoElement>('[data-reel]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-reel-toggle]');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  if (section && video && toggle) {
-    toggle.hidden = false;
-    // Once the visitor pauses, scrolling back into view no longer restarts it.
-    let pausedByUser = reduceMotion.matches;
-
-    const sync = () => {
-      const paused = video.paused;
-      toggle.classList.toggle('is-paused', paused);
-      toggle.setAttribute('aria-label', paused ? toggle.dataset.labelPlay! : toggle.dataset.labelPause!);
-    };
-
-    const play = () => video.play().catch(sync);
-
-    sync();
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
-
-    toggle.addEventListener('click', () => {
-      pausedByUser = !video.paused;
-      if (video.paused) play();
-      else video.pause();
-    });
-
-    reduceMotion.addEventListener('change', (e) => {
-      if (!e.matches) return;
-      pausedByUser = true;
-      video.pause();
-    });
-
-    // Only play while the scene is on screen.
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !pausedByUser) play();
-      else if (!entry.isIntersecting) video.pause();
-    }).observe(section);
-  }
-</script>

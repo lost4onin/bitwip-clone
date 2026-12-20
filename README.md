@@ -7,9 +7,9 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 ## Features
 
 - **First-visit intro**: the logo draws itself while a counter runs to 100, then the panel lifts onto the hero. It plays once per session, only when arriving from another site, and never with reduced motion or without JavaScript
-- **Hero**: big headline with a looping, muted showreel set inside the text, plus a pause/play control
+- **Hero**: a headline sized to fill the width in two lines, with a reel of the case studies set inside it. Each project tints the glow behind the text and is named in a "now showing" caption that links to it. Letters rise one by one on arrival, and the two lines slide apart as you scroll away
 - **Live office clocks**: Paris, Montréal, Tunis and Tokyo, via `Intl.DateTimeFormat` and IANA time zones
-- **Pinned showreel**: the video starts as a small window between two words and zooms to full screen as you scroll
+- **Pinned showreel**: the same reel starts as a small window between two words and zooms to full screen as you scroll, with each project's name set huge over its photo. Both reels have a pause button, hold while you hover or focus a link, stop off screen and start paused with reduced motion (`src/scripts/reel.ts`; colours and crops per project in `src/lib/reel.ts`)
 - **About**: stats that count up on scroll, and a captioned photo gallery
 - **Scroll rows**: bands of large type and photos that slide sideways in opposite directions as you scroll
 - **Services**: four disciplines with bullet lists; with a mouse, a photo follows the pointer over the list
@@ -89,7 +89,7 @@ src/
 ├── pages/        /, /[lang]/, /[lang]/work/, /[lang]/work/[slug]/, /[lang]/contact/, /[lang]/news/[slug]/, 404, sitemap.xml
 ├── scripts/      Shared client scripts (reveal, scroll progress, magnetic buttons, cursor, rolling labels, page tone, smooth wheel scrolling, weight lens, decoding labels)
 └── styles/       Global tokens, reset, utilities and print styles
-public/           Images, video, icons, manifest, robots.txt
+public/           Images, icons, manifest, robots.txt
 scripts/          og-cards.py: makes the social card JPEGs
 ```
 

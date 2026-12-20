@@ -79,7 +79,8 @@
     "eyebrow": "Independent creative-tech studio — since 2012",
     "before": "Where tech",
     "after": "meets creativity",
-    "videoLabel": "Showreel: a short looping clip of a flower opening",
+    "videoLabel": "Project reel: photos from our case studies, one after another",
+    "nowShowing": "Now showing",
     "pauseVideo": "Pause showreel",
     "playVideo": "Play showreel",
     "intro": "We design and build digital products, brands and experiences that people actually enjoy using.",
@@ -92,8 +93,7 @@
   "showreel": {
     "label": "Showreel",
     "before": "Show",
-    "after": "reel",
-    "caption": "Selected moments, 2012–2026"
+    "after": "reel"
   },
   "footer": {
     "headline": "Got a project *in mind?*",
