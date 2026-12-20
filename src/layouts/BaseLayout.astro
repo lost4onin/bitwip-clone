@@ -187,16 +187,20 @@ if (breadcrumbs?.length) {
         window.addEventListener('pagereveal', function (event) {
           var from = window.navigation && navigation.activation && navigation.activation.from;
           if (!event.viewTransition || !from) return;
-          var links = document.querySelectorAll('[data-vt-card] a[href]');
-          for (var i = 0; i < links.length; i++) {
-            if (links[i].href !== from.url) continue;
-            var media = nameCard(links[i].closest('[data-vt-card]'));
-            if (media) {
-              event.viewTransition.finished.finally(function () {
-                media.style.viewTransitionName = '';
-              });
-            }
-            return;
+          var links = Array.prototype.filter.call(document.querySelectorAll('[data-vt-card] a[href]'), function (link) {
+            return link.href === from.url;
+          });
+          if (!links.length) return;
+          // A project can have several cards (Work, testimonials): use the one on screen.
+          var onScreen = links.filter(function (link) {
+            var box = link.closest('[data-vt-card]').getBoundingClientRect();
+            return box.bottom > 0 && box.top < innerHeight && getComputedStyle(link).visibility === 'visible';
+          });
+          var media = nameCard((onScreen[0] || links[0]).closest('[data-vt-card]'));
+          if (media) {
+            event.viewTransition.finished.finally(function () {
+              media.style.viewTransitionName = '';
+            });
           }
         });
       })();

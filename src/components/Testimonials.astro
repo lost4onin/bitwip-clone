@@ -1,12 +1,15 @@
 ---
-import { emphasize, format, getContent, type Locale } from '../lib/i18n';
+import { emphasize, format, getContent, transitionName, type Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const { testimonials } = getContent(locale);
+const { testimonials, work } = getContent(locale);
+// Roles end with the client's name ("Founder, Fernhollow"), which links each
+// quote to its case study (the case pages match the other way round).
+const projectFor = (role: string) => work.projects.find((project) => role.includes(project.client));
 const total = testimonials.items.length;
 const pad = (n: number) => String(n).padStart(2, '0');
 const initials = (name: string) =>
@@ -34,7 +37,9 @@ const initials = (name: string) =>
     >
       <div class="slides" aria-live="polite" data-slides>
         {
-          testimonials.items.map((item, i) => (
+          testimonials.items.map((item, i) => {
+            const project = projectFor(item.role);
+            return (
             <div
               class:list={['slide', { 'is-active': i === 0 }]}
               role="group"
@@ -57,8 +62,28 @@ const initials = (name: string) =>
                   </span>
                 </figcaption>
               </figure>
+              {project && (
+                <article class="proof" data-vt-card>
+                  <div class="proof-media" data-vt-name={transitionName('work', project.slug)}>
+                    <img src={project.image} alt="" width="1200" height="900" loading="lazy" decoding="async" />
+                  </div>
+                  <div class="proof-body">
+                    <p class="proof-result">
+                      <span class="proof-value">{project.results[0].value}</span>
+                      <span class="proof-label">{project.results[0].label}</span>
+                    </p>
+                    <a class="proof-link" href={`/${locale}/work/${project.slug}/`}>
+                      {work.case.view}<span class="visually-hidden">, {project.client}</span>
+                      <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </a>
+                  </div>
+                </article>
+              )}
             </div>
-          ))
+            );
+          })
         }
       </div>
 
@@ -179,6 +204,114 @@ const initials = (name: string) =>
   .author-role {
     font-size: var(--fs-sm);
     color: var(--fg-muted);
+  }
+
+  /* ---------- The project behind the quote ---------- */
+  .slide {
+    display: grid;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .proof {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .proof-media {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+  }
+
+  .proof-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--dur-slow) var(--ease-out);
+  }
+
+  .proof:hover .proof-media img {
+    scale: 1.05;
+  }
+
+  .proof-value {
+    display: block;
+    font-size: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .proof-label {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  .proof-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    text-underline-offset: 0.25em;
+  }
+
+  /* The whole card is the link. */
+  .proof-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  .proof-link:focus-visible {
+    outline: none;
+  }
+
+  .proof-link:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .proof-link .arrow {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  .proof:hover .proof-link .arrow {
+    translate: 0.25rem 0;
+  }
+
+  @media (min-width: 64em) {
+    .slide {
+      grid-template-columns: minmax(0, 1fr) clamp(18rem, 25vw, 24rem);
+      align-items: end;
+    }
+
+    .proof {
+      grid-template-columns: 1fr;
+    }
+
+    .proof-media {
+      aspect-ratio: 5 / 4;
+    }
+
+    /* With JS, the photo is uncovered as its quote comes in. */
+    :global(.js) .proof-media {
+      clip-path: inset(100% 0 0 0 round var(--radius));
+      transition: clip-path 0s linear var(--dur);
+    }
+
+    :global(.js) .carousel:global(.is-visible) .slide.is-active .proof-media {
+      clip-path: inset(0 0 0 0 round var(--radius));
+      transition: clip-path 1s var(--ease-out) 200ms;
+    }
   }
 
   /* ---------- Controls ---------- */

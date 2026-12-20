@@ -97,6 +97,8 @@ const lensWords = (text: string) => text.split(' ').filter(Boolean).map((word) =
 
 <style>
   .hero {
+    /* The glow hangs past the right edge; without this the page could scroll sideways. */
+    overflow-x: clip;
     position: relative;
     isolation: isolate;
     display: flex;

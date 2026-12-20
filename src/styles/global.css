@@ -645,6 +645,7 @@ main > .section .section-head > .eyebrow::after {
   .skip-link,
   .back,
   .article-foot,
+  .contents,
   .more,
   .next,
   .footer-cta,

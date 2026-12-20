@@ -234,6 +234,18 @@ const navHref = (href: string) => (href.startsWith('#') ? `${anchorBase}${href}`
     box-shadow: inset 0 0 0 1px var(--line);
   }
 
+  /* Phones: only offer the language you are not reading, so the logo and the
+     search button keep some air between them. */
+  @media (max-width: 40em) {
+    .bar-actions {
+      gap: 0.5rem;
+    }
+
+    .lang-switch li:has([aria-current='true']) {
+      display: none;
+    }
+  }
+
   .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -245,6 +257,26 @@ const navHref = (href: string) => (href.startsWith('#') ? `${anchorBase}${href}`
     font-weight: 500;
     font-size: var(--fs-sm);
     transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+
+  /* The narrowest phones: the icon alone, the label stays for screen readers. */
+  @media (max-width: 23em) {
+    .menu-toggle {
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .menu-toggle-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .menu-toggle:hover,

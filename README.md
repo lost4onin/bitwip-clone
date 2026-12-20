@@ -21,8 +21,8 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Living type**: with a mouse, letters of the hero headline and the footer wordmark thin out as the pointer passes over them, using the variable weight axis (`data-lens`, `src/scripts/lens.ts`). Section labels decode from random characters the first time they scroll in (`src/scripts/scramble.ts`); screen readers only get the real text
 - **Colour shift**: as the testimonials reach the middle of the screen, the whole page fades to lime with black type, and back to the theme's colours as you scroll past. Any section can opt in with `data-tone="accent"` (`src/scripts/tone.ts`, palette in `global.css`)
 - **Smooth wheel scrolling**: mouse-wheel steps glide instead of jumping (`src/scripts/smooth-scroll.ts`). Touch, keyboard, scrollbars, zoom and reduced motion keep native scrolling
-- **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments, and a client logo ticker that speeds up, leans and reverses with the speed and direction of your scrolling
-- **News**: Markdown articles with their own localised pages, showing a reading time, a word-by-word title and a "Keep reading" pair of cards whose photos morph into the next article
+- **Testimonials**: an accessible "01 / 05" carousel whose quotes rise in word by word, with clickable progress segments. Each quote sits beside the project it is about: its photo, its headline result and a link to the case study, matched by the client name at the end of the person's `role`. Below it, a client logo ticker speeds up, leans and reverses with the speed and direction of your scrolling
+- **News**: Markdown articles with their own localised pages, showing a reading time, a word-by-word title, pull quotes, a contents list that stays beside the text and marks the section being read (wide screens), and a "Keep reading" pair of cards whose photos morph into the next article
 - **FAQ**: an accordion built on native `<details>`
 - **English and French** at `/en/` and `/fr/` (the root redirects by browser language)
 - **Dark and light themes**, remembered across visits
