@@ -16,7 +16,7 @@ A dark, editorial homepage for **Orbe Studio**, a fictional creative-tech agency
 - **Process**: four stages in cards. On large screens the section pins and the cards slide sideways as you scroll, each lighting up as it becomes current
 - **Command palette**: press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac), <kbd>/</kbd>, or the search button in the header to jump to any section, case study, article or page, or to switch theme, switch language or copy the email address. Accents don't matter ("musee" finds "Musée"), matches are highlighted, and it follows the ARIA combobox pattern (`src/components/CommandPalette.astro`)
 - **Work**: case-study cards with industry filters stored in the URL (`/en/?industry=fintech`). Changing the filter runs a view transition: cards that stay glide to their new place, the others shrink away or scale in. Each card opens its own case-study page
-- **Case studies**: one page per project at `/[lang]/work/[slug]/`, with the challenge, approach, outcome, key results, the client's quote and a link to the next project
+- **Case studies**: one page per project at `/[lang]/work/[slug]/`. The client name fills the width, its letters rising in over a glow in the project's colour, and the cover photo opens from the text column to the full window as you scroll. Then the challenge, approach, outcome, key results that roll up like an odometer, the client's quote, and a full-screen panel for the next project whose photo morphs into that page's cover
 - **Work index**: every project at `/[lang]/work/` as a list of large names; on hover the others dim and the photo widens. "All work" on a case page returns to that project's row
 - **Living type**: with a mouse, letters of the hero headline and the footer wordmark thin out as the pointer passes over them, using the variable weight axis (`data-lens`, `src/scripts/lens.ts`). Section labels decode from random characters the first time they scroll in (`src/scripts/scramble.ts`); screen readers only get the real text
 - **Colour shift**: as the testimonials reach the middle of the screen, the whole page fades to lime with black type, and back to the theme's colours as you scroll past. Any section can opt in with `data-tone="accent"` (`src/scripts/tone.ts`, palette in `global.css`)
@@ -59,6 +59,7 @@ All copy lives in plain files. Each language has its own copy, and the two must 
 | About text, stats, gallery | `src/data/{en,fr}/about.json` |
 | Services | `src/data/{en,fr}/services.json` |
 | Case studies and industries | `src/data/{en,fr}/work.json` |
+| Each project's colour, photo framing and title width | `src/lib/reel.ts` |
 | Testimonials | `src/data/{en,fr}/testimonials.json` |
 | Process steps | `src/data/{en,fr}/process.json` |
 | FAQ | `src/data/{en,fr}/faq.json` |
