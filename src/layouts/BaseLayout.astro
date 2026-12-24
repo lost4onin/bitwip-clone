@@ -189,10 +189,65 @@ if (breadcrumbs?.length) {
           if (link) nameMedia(mediaFor(link));
         });
 
-        // Returning: the photo that stands for the page we came from, for this transition only.
+        // Every other inline-named element (a case cover, an article image) is
+        // left out of a plain page change, so it moves with its page.
+        var unnameAll = function () {
+          var named = Array.prototype.filter.call(document.querySelectorAll('[style*="view-transition-name"]'), function (el) {
+            return el.style.viewTransitionName && el.style.viewTransitionName !== 'none';
+          });
+          named.forEach(function (el) {
+            el.dataset.vtKeep = el.style.viewTransitionName;
+            el.style.viewTransitionName = 'none';
+          });
+          return function () {
+            named.forEach(function (el) {
+              el.style.viewTransitionName = el.dataset.vtKeep;
+            });
+          };
+        };
+        var MORPH = 'orbe-vt-morph';
+
+        var restoreOld = null;
+
+        // Leaving: note whether a photo is about to morph, for the next page.
+        // Going back or forward, the page we return to may morph into this
+        // one's cover, so names are kept then.
+        window.addEventListener('pageswap', function (event) {
+          if (!event.viewTransition) return;
+          var morph = Array.prototype.some.call(document.querySelectorAll('[data-vt-name]'), function (el) {
+            return el.style.viewTransitionName && el.style.viewTransitionName !== 'none';
+          });
+          var traverse = event.activation && event.activation.navigationType === 'traverse';
+          try {
+            sessionStorage.setItem(MORPH, morph ? '1' : '');
+          } catch (e) {}
+          if (!morph && !traverse) restoreOld = unnameAll();
+        });
+
+        // Back on this page from the back/forward cache: put the names back.
+        window.addEventListener('pageshow', function (event) {
+          if (event.persisted && restoreOld) restoreOld();
+          restoreOld = null;
+        });
+
+        // Arriving. A photo morph keeps the quiet cross-fade; any other page
+        // change gets the curtain (see "Page transitions" in global.css).
         window.addEventListener('pagereveal', function (event) {
+          if (!event.viewTransition) return;
+          var morph = false;
+          try {
+            morph = sessionStorage.getItem(MORPH) === '1';
+            sessionStorage.removeItem(MORPH);
+          } catch (e) {}
+          if (!morph) morph = nameReturn(event);
+          if (event.viewTransition.types) event.viewTransition.types.add(morph ? 'morph' : 'page');
+          if (!morph) event.viewTransition.finished.finally(unnameAll());
+        });
+
+        // Returning: the photo that stands for the page we came from, for this transition only.
+        var nameReturn = function (event) {
           var from = window.navigation && navigation.activation && navigation.activation.from;
-          if (!event.viewTransition || !from) return;
+          if (!from) return false;
           var links = Array.prototype.filter.call(document.querySelectorAll(LINKS), function (link) {
             return link.href === from.url && mediaFor(link);
           });
@@ -205,13 +260,14 @@ if (breadcrumbs?.length) {
             return !link.dataset.vtMedia;
           });
           var link = onScreen[0] || cards[0];
-          if (!link) return;
+          if (!link) return false;
           var media = mediaFor(link);
           nameMedia(media);
           event.viewTransition.finished.finally(function () {
             media.style.viewTransitionName = '';
           });
-        });
+          return true;
+        };
       })();
     </script>
     <slot name="head" />

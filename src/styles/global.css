@@ -535,10 +535,12 @@ main > .section .section-head > .eyebrow::after {
 }
 
 /* ---------- Page transitions ----------
-   Native cross-document view transitions (no JS, ignored by browsers that
-   lack them). Pages cross-fade with a small lift, the header stays put, and
-   a news card's photo morphs into the article's header image because both
-   carry the same view-transition-name (see newsTransitionName()). */
+   Native cross-document view transitions (ignored by browsers that lack
+   them). The header stays put. When a card's photo morphs into the next
+   page's header image (see the script in BaseLayout), pages cross-fade with
+   a small lift. Any other page change is a curtain: the old page sinks back
+   to show lime behind it and the new one slides up over it. The curtain
+   needs view transition types; without them every change cross-fades. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -559,6 +561,42 @@ main > .section .section-head > .eyebrow::after {
 
   ::view-transition-new(root) {
     animation: 600ms var(--ease-out) 80ms both vt-lift-in;
+  }
+
+  html:active-view-transition-type(page)::view-transition-group(root) {
+    background: #d4ff3f;
+  }
+
+  html:active-view-transition-type(page)::view-transition-old(root) {
+    animation: 650ms cubic-bezier(0.65, 0, 0.35, 1) both vt-sink;
+  }
+
+  html:active-view-transition-type(page)::view-transition-new(root) {
+    animation: 700ms cubic-bezier(0.7, 0, 0.2, 1) 120ms both vt-curtain;
+  }
+
+  /* A photo kept for a morph that did not happen (going back) just fades. */
+  html:active-view-transition-type(page)::view-transition-old(*):only-child {
+    animation: 200ms ease both vt-fade-out;
+  }
+}
+
+@keyframes vt-sink {
+  to {
+    scale: 0.9;
+    translate: 0 -4%;
+    opacity: 0.4;
+  }
+}
+
+@keyframes vt-curtain {
+  from {
+    translate: 0 100%;
+    clip-path: inset(0 round 3rem 3rem 0 0);
+  }
+
+  to {
+    clip-path: inset(0 round 0);
   }
 }
 
