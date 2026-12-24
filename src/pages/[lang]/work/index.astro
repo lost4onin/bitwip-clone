@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
 import { emphasize, format, getContent, locales, transitionName, type Locale } from '../../../lib/i18n';
+import { lookFor } from '../../../lib/reel';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -37,7 +38,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
        list is parsed, so the page opens on that row and its photo morphs home. -->
   <link slot="head" rel="expect" href={`#${work.projects.at(-1)!.slug}`} blocking="render" />
   <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
-  <main id="main" tabindex="-1" class="index">
+  <main id="main" tabindex="-1" class="index" data-tint-list>
+    <!-- Decorative: takes on the colour of the project under the pointer or focus. -->
+    <div class="index-glow" aria-hidden="true"></div>
     <header class="index-head container">
       <p class="eyebrow">{work.label}</p>
       <h1 class="index-title split" data-reveal set:html={emphasize(labels.indexTitle, { split: true })} />
@@ -48,7 +51,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <ol class="projects" role="list" data-reveal>
         {
           work.projects.map((project, i) => (
-            <li class="project" id={project.slug} style={`--i:${i}`} data-vt-card data-cursor={labels.view}>
+            <li
+              class="project"
+              id={project.slug}
+              style={`--i:${i};--tint:${lookFor(project.slug, project.client).tint}`}
+              data-vt-card
+              data-cursor={labels.view}
+            >
               <a href={`/${locale}/work/${project.slug}/`}>
                 <span class="project-index" aria-hidden="true">
                   {pad(i + 1)}
@@ -74,7 +83,33 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <style>
   .index {
+    position: relative;
+    isolation: isolate;
     padding-top: 8rem;
+  }
+
+  /* A glow fixed behind the page, tinted by the row in use (script below). */
+  .index-glow {
+    position: fixed;
+    z-index: -1;
+    inset: auto -20vw -40vh auto;
+    width: min(90rem, 130vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 24%, transparent), transparent 72%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.9s ease,
+      --tint 0.9s ease;
+  }
+
+  :global([data-theme='light']) .index-glow {
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 40%, transparent), transparent 72%);
+  }
+
+  .index.is-tinted .index-glow {
+    opacity: 1;
   }
 
   .index-head {
@@ -111,6 +146,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .project a {
     position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: auto 1fr auto;
     grid-template-areas:
@@ -145,9 +181,39 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .project-meta {
     grid-area: meta;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
     margin-top: 0.5rem;
     font-size: var(--fs-sm);
     color: var(--fg-muted);
+  }
+
+  /* Each project's colour, as in the homepage reel and its case page */
+  .project-meta::before {
+    content: '';
+    flex: none;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--tint);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+  }
+
+  /* A wash of that colour sweeps in behind the row on hover or focus. */
+  .project a::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(var(--gutter) * -1);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tint) 16%, transparent), transparent 75%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .project a:is(:hover, :focus-visible)::before {
+    transform: scaleX(1);
   }
 
   .project-thumb {
@@ -183,7 +249,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     .project-meta {
       margin: 0;
-      text-align: right;
+      justify-content: flex-end;
     }
   }
 
@@ -239,8 +305,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
   @media (prefers-reduced-motion: reduce) {
     .project-name,
     .project-thumb,
-    .project-thumb img {
+    .project-thumb img,
+    .project a::before {
       transition: none;
     }
   }
 </style>
+
+<script>
+  // The page glow follows the row under the pointer or keyboard focus.
+  const list = document.querySelector<HTMLElement>('[data-tint-list]');
+  const glow = list?.querySelector<HTMLElement>('.index-glow');
+  if (list && glow) {
+    const use = (row: HTMLElement | null) => {
+      if (row) glow.style.setProperty('--tint', row.style.getPropertyValue('--tint'));
+      list.classList.toggle('is-tinted', Boolean(row));
+    };
+    list.querySelectorAll<HTMLElement>('.project').forEach((row) => {
+      row.addEventListener('pointerenter', () => use(row));
+      row.addEventListener('focusin', () => use(row));
+      row.addEventListener('pointerleave', () => use(null));
+      row.addEventListener('focusout', () => use(null));
+    });
+  }
+</script>
