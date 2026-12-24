@@ -1,9 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
+import Reel from '../components/Reel.astro';
+import ReelToggle from '../components/ReelToggle.astro';
+import { getContent } from '../lib/i18n';
+import { getShots } from '../lib/reel';
 
 // Static hosts serve one 404 page for every path, so it is bilingual.
 const alternates = { en: '/en/', fr: '/fr/' };
+const shots = getShots('en');
+const { site, work } = getContent('en');
 ---
 
 <BaseLayout
@@ -14,32 +20,181 @@ const alternates = { en: '/en/', fr: '/fr/' };
 >
   <meta name="robots" content="noindex" slot="head" />
   <Header locale="en" alternates={alternates} anchorBase="/en/" />
-  <main id="main" tabindex="-1" class="not-found">
-    <div class="container">
-      <p class="code" aria-hidden="true">
-        4<svg class="orb" viewBox="0 0 100 100" data-orb>
-          <circle class="orb-ring" cx="50" cy="50" r="34"></circle>
-          <g class="orb-orbit" data-orb-orbit>
-            <circle class="orb-dot" cx="50" cy="8" r="10"></circle>
-          </g>
-        </svg>4
-      </p>
-      <h1 class="h2">This page went off the grid.</h1>
-      <p class="muted" lang="fr">Cette page s'est perdue en chemin.</p>
-      <p class="actions">
-        <a class="btn" href="/en/">Back to the homepage</a>
-        <a class="btn btn--ghost" href="/fr/" lang="fr">Retour à l'accueil</a>
-      </p>
+  <main id="main" tabindex="-1" class="not-found" data-reel="2400">
+    <div class="container lost">
+      <div class="lost-text">
+        <p class="code" aria-hidden="true">
+          4<svg class="orb" viewBox="0 0 100 100" data-orb>
+            <circle class="orb-ring" cx="50" cy="50" r="34"></circle>
+            <g class="orb-orbit" data-orb-orbit>
+              <circle class="orb-dot" cx="50" cy="8" r="10"></circle>
+            </g>
+          </svg>4
+        </p>
+        <h1 class="h2">This page went off the grid.</h1>
+        <p class="muted" lang="fr">Cette page s'est perdue en chemin.</p>
+        <p class="actions">
+          <a class="btn" href="/en/">Back to the homepage</a>
+          <a class="btn btn--ghost" href="/fr/" lang="fr">Retour à l'accueil</a>
+        </p>
+      </div>
+
+      <!-- While you're here: the project reel from the homepage. -->
+      <section class="lost-reel" aria-labelledby="lost-reel-title" data-reel-hold>
+        <span class="frame" data-reel-media data-cursor={work.case.view}>
+          <Reel shots={shots} />
+        </span>
+        <div class="caption">
+          <h2 class="caption-label" id="lost-reel-title">
+            Meanwhile, here's our work <span lang="fr">· En attendant, nos projets</span>
+          </h2>
+          <div class="caption-items">
+            {
+              shots.map((shot, i) => (
+                <p class:list={['caption-item', { 'is-current': i === 0 }]} data-reel-item>
+                  <a href={shot.href} data-vt-media=".frame">{shot.client}</a>
+                  <span class="caption-meta">{shot.industry}, {shot.year}</span>
+                </p>
+              ))
+            }
+          </div>
+          <div class="caption-foot">
+            <p class="bars" aria-hidden="true">
+              {shots.map(() => <span class="bar"><span data-reel-bar /></span>)}
+            </p>
+            <ReelToggle pause={site.hero.pauseVideo} play={site.hero.playVideo} />
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 </BaseLayout>
 
 <style>
   .not-found {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
     display: flex;
     align-items: center;
     min-height: 100svh;
     padding-block: 8rem 4rem;
+    transition: --tint 1.4s ease;
+  }
+
+  /* A glow in the colour of the project on screen, as in the hero */
+  .not-found::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -20%;
+    right: -20%;
+    width: min(80rem, 120vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 28%, transparent), transparent 72%);
+    pointer-events: none;
+  }
+
+  .lost {
+    display: grid;
+    gap: clamp(3rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 60em) {
+    .lost {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- Reel ---------- */
+  .lost-reel {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    cursor: pointer;
+    box-shadow: 0 2rem 5rem -2rem color-mix(in srgb, var(--tint) 45%, transparent);
+    transition: box-shadow 1.4s ease;
+  }
+
+  .caption-label,
+  .caption-meta {
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--fg-muted);
+  }
+
+  .caption-items {
+    display: grid;
+    margin-block: 0.25rem 0.75rem;
+  }
+
+  .caption-item {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    visibility: hidden;
+  }
+
+  .caption-item.is-current {
+    visibility: visible;
+    animation: caption-in 600ms var(--ease-out);
+  }
+
+  @keyframes caption-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5em;
+    }
+  }
+
+  .caption-item a {
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .caption-foot {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .bars {
+    flex: 1;
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .bar {
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+  }
+
+  .bar > span {
+    display: block;
+    height: 100%;
+    background: var(--fg);
+    scale: 0 1;
+    transform-origin: 0 50%;
+  }
+
+  .bar > span:global(.is-done) {
+    scale: 1;
   }
 
   .code {
