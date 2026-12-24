@@ -130,6 +130,42 @@ const plainTitle = contact.title.replaceAll('*', '');
       </form>
 
       <aside class="contact-aside" data-reveal style="--reveal-delay:4">
+        <!--
+          A live summary of the form, shown beside it on wide screens. It only
+          repeats what the form already says, so assistive technology skips it.
+        -->
+        <div class="brief-card" aria-hidden="true" data-brief-card hidden>
+          <div class="card-top">
+            <p class="card-title">{contact.card.title}</p>
+            <p class="card-state">
+              <span class="card-progress" data-card-progress data-template={contact.card.progress}></span>
+              <span class="card-ready">{contact.card.ready}</span>
+            </p>
+          </div>
+          <span class="card-bar"><span data-card-bar></span></span>
+          <dl class="card-rows">
+            <div>
+              <dt>{contact.summary.needs}</dt>
+              <dd data-card="needs">{contact.card.empty}</dd>
+            </div>
+            <div>
+              <dt>{contact.summary.budget}</dt>
+              <dd data-card="budget">{contact.card.empty}</dd>
+            </div>
+            <div>
+              <dt>{contact.summary.timeline}</dt>
+              <dd data-card="timeline">{contact.card.empty}</dd>
+            </div>
+            <div>
+              <dt>{contact.card.from}</dt>
+              <dd data-card="from">{contact.card.empty}</dd>
+            </div>
+            <div>
+              <dt>{contact.card.message}</dt>
+              <dd data-card="message" class="card-message">{contact.card.empty}</dd>
+            </div>
+          </dl>
+        </div>
         <div>
           <h2 class="aside-title">{contact.aside.replyTitle}</h2>
           <p>{contact.aside.reply}</p>
@@ -391,9 +427,205 @@ const plainTitle = contact.title.replaceAll('*', '');
     display: grid;
     font-style: normal;
   }
+
+  /* ---------- Live brief card ---------- */
+  .brief-card {
+    display: none;
+  }
+
+  @media (min-width: 64em) {
+    .brief-card:not([hidden]) {
+      display: grid;
+      gap: 1.25rem;
+      margin-bottom: 0.5rem;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+      box-shadow: inset 0 0 0 1px var(--line);
+      color: var(--fg);
+      transition:
+        background-color var(--dur) ease,
+        color var(--dur) ease,
+        box-shadow var(--dur) ease,
+        translate var(--dur) var(--ease-out);
+    }
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .card-title {
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .card-state {
+    display: grid;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+  }
+
+  /* The count and the "ready" tag share one spot and swap over. */
+  .card-state > * {
+    grid-area: 1 / 1;
+    justify-self: end;
+    transition:
+      opacity var(--dur-fast) ease,
+      translate var(--dur) var(--ease-out);
+  }
+
+  .card-ready {
+    padding: 0.2em 0.7em;
+    border-radius: var(--radius-pill);
+    background: #0b0b0c;
+    color: #d4ff3f;
+    font-weight: 500;
+    opacity: 0;
+    translate: 0 0.4em;
+  }
+
+  .card-bar {
+    display: block;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--line);
+  }
+
+  .card-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent-text);
+    transform: scaleX(var(--done, 0));
+    transform-origin: left;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .card-rows {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .card-rows dt {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .card-rows dd {
+    margin-top: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .card-rows dd.is-empty {
+    color: var(--fg-muted);
+  }
+
+  .card-message {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: var(--fs-sm);
+  }
+
+  /* A changed line flashes in. */
+  .card-rows dd.is-new {
+    animation: card-in 0.5s var(--ease-out);
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      translate: 0 0.4em;
+    }
+  }
+
+  /* Everything required is filled in: the card turns lime. */
+  .brief-card.is-ready {
+    background: #d4ff3f;
+    color: #0b0b0c;
+    box-shadow: none;
+    translate: 0 -0.25rem;
+  }
+
+  .brief-card.is-ready :is(.card-rows dt, .card-rows dd.is-empty, .card-state) {
+    color: rgb(11 11 12 / 0.65);
+  }
+
+  .brief-card.is-ready .card-bar {
+    background: rgb(11 11 12 / 0.15);
+  }
+
+  .brief-card.is-ready .card-bar > span {
+    background: #0b0b0c;
+  }
+
+  .brief-card.is-ready .card-progress {
+    opacity: 0;
+    translate: 0 -0.4em;
+  }
+
+  .brief-card.is-ready .card-ready {
+    opacity: 1;
+    translate: 0 0;
+  }
 </style>
 
 <script>
+  // Live brief card: mirrors the form as it is filled in.
+  const briefForm = document.querySelector<HTMLFormElement>('[data-brief]');
+  const card = document.querySelector<HTMLElement>('[data-brief-card]');
+  if (briefForm && card) {
+    const empty = card.querySelector('[data-card]')!.textContent!;
+    const progress = card.querySelector<HTMLElement>('[data-card-progress]')!;
+    const bar = card.querySelector<HTMLElement>('[data-card-bar]')!;
+    const email = briefForm.querySelector<HTMLInputElement>('[name="email"]')!;
+    const set = (key: string, value: string) => {
+      const dd = card.querySelector<HTMLElement>(`[data-card="${key}"]`)!;
+      const text = value || empty;
+      dd.classList.toggle('is-empty', !value);
+      if (dd.textContent === text) return;
+      dd.textContent = text;
+      dd.classList.remove('is-new');
+      void dd.offsetWidth; // restart the flash
+      dd.classList.add('is-new');
+    };
+    const update = () => {
+      const data = new FormData(briefForm);
+      const text = (key: string) => String(data.get(key) ?? '').trim();
+      const needs = data.getAll('needs').map(String);
+      const name = text('name');
+      const from = [name, text('company')].filter(Boolean).join(', ');
+      const message = text('message');
+      set('needs', needs.join(', '));
+      set('budget', text('budget'));
+      set('timeline', text('timeline'));
+      set('from', from);
+      set('message', message);
+      const contactDone = Boolean(name) && email.value.trim() !== '' && email.validity.valid;
+      const parts = [needs.length > 0, Boolean(text('budget')), Boolean(text('timeline')), contactDone, Boolean(message)];
+      const done = parts.filter(Boolean).length;
+      progress.textContent = progress.dataset.template!.replace('{done}', String(done)).replace('{total}', String(parts.length));
+      bar.style.setProperty('--done', String(done / parts.length));
+      card.classList.toggle('is-ready', contactDone && Boolean(message));
+    };
+    briefForm.addEventListener('input', update);
+    briefForm.addEventListener('change', update);
+    // Browsers may restore earlier answers when coming back to the page.
+    window.addEventListener('pageshow', update);
+    update();
+    card.hidden = false;
+  }
+
   const form = document.querySelector<HTMLFormElement>('[data-brief]');
   const status = document.querySelector<HTMLElement>('[data-brief-status]');
 

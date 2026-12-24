@@ -33,6 +33,14 @@
     "company": "Entreprise",
     "none": "Non précisé"
   },
+  "card": {
+    "title": "Votre brief",
+    "ready": "Prêt à partir",
+    "from": "De",
+    "message": "Message",
+    "empty": "—",
+    "progress": "{done} sur {total}"
+  },
   "aside": {
     "replyTitle": "Délai de réponse",
     "reply": "Nous répondons à chaque brief sous deux jours ouvrés, avec des questions ou un premier appel.",

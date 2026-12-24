@@ -33,6 +33,14 @@
     "company": "Company",
     "none": "Not specified"
   },
+  "card": {
+    "title": "Your brief",
+    "ready": "Ready to send",
+    "from": "From",
+    "message": "Message",
+    "empty": "—",
+    "progress": "{done} of {total}"
+  },
   "aside": {
     "replyTitle": "Reply time",
     "reply": "We answer every brief within two working days, with questions or a first call.",
