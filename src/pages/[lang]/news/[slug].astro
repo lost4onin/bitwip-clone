@@ -61,50 +61,66 @@ const others = (await getNews(locale)).filter((other) => other.slug !== article.
 >
   <Header locale={locale} alternates={alternates} anchorBase={`/${locale}/`} />
   <main id="main" tabindex="-1" class="article">
-    <article class="container">
-      <a class="back link" href={`/${locale}/#news`}>← {news.back}</a>
-      <header class="article-head">
-        <p class="eyebrow">
-          {article.data.category} ·
-          <time datetime={article.data.date.toISOString().slice(0, 10)}>{formatDate(article.data.date, locale)}</time>
-          · {format(news.readingTime, { count: minutes })}
-        </p>
-        <h1 class="article-title split" data-reveal set:html={emphasize(article.data.title, { split: true })} />
-        <p class="article-lede" data-reveal style="--reveal-delay:3">{article.data.excerpt}</p>
-      </header>
-      <!-- Shares its view-transition name with the news card, so the photo morphs between pages. -->
-      <img
-        style={`view-transition-name: ${transitionName('news', article.slug)}`}
-        class="article-image"
-        src={article.data.image}
-        alt={article.data.alt}
-        width="1200"
-        height="800"
-        fetchpriority="high"
-      />
-      <div class="article-body">
-        {
-          sections.length > 1 && (
-            <nav class="contents" aria-labelledby="contents-title" data-contents>
-              <p class="contents-title" id="contents-title">{news.contents}</p>
-              <ol role="list">
-                {sections.map((section) => (
-                  <li>
-                    <a href={`#${section.slug}`}>{section.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )
-        }
-        <div class="prose">
-          <Content />
+    <article>
+      <!-- Title and photo share one scroll range: the photo opens to full width as it leaves. -->
+      <div class="article-top" data-scroll="exit">
+        <div class="container">
+          <a class="back link" href={`/${locale}/#news`}>← {news.back}</a>
+          <header class="article-head">
+            <p class="eyebrow">
+              {article.data.category} ·
+              <time datetime={article.data.date.toISOString().slice(0, 10)}>{formatDate(article.data.date, locale)}</time>
+              · {format(news.readingTime, { count: minutes })}
+            </p>
+            <h1 class="article-title split" data-reveal set:html={emphasize(article.data.title, { split: true })} />
+            <p class="article-lede" data-reveal style="--reveal-delay:3">{article.data.excerpt}</p>
+          </header>
+        </div>
+        <div class="article-band">
+          <!-- Shares its view-transition name with the news card, so the photo morphs between pages. -->
+          <img
+            style={`view-transition-name: ${transitionName('news', article.slug)}`}
+            class="article-image"
+            src={article.data.image}
+            alt={article.data.alt}
+            width="1200"
+            height="800"
+            fetchpriority="high"
+          />
         </div>
       </div>
-      <p class="article-foot">
-        <a class="btn btn--ghost" href={`/${locale}/#news`}>← {news.back}</a>
-        <a class="link" href={`mailto:${site.footer.email}`}>{site.footer.email}</a>
-      </p>
+      <div class="container">
+        <div class="article-body">
+          {
+            sections.length > 1 && (
+              <nav class="contents" aria-labelledby="contents-title" data-contents>
+                <p class="contents-title" id="contents-title">{news.contents}</p>
+                <ol role="list">
+                  {sections.map((section) => (
+                    <li>
+                      <a href={`#${section.slug}`}>{section.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )
+          }
+          <div class="prose">
+            <Content />
+          </div>
+        </div>
+        <p class="article-foot">
+          <a class="btn btn--ghost" href={`/${locale}/#news`}>← {news.back}</a>
+          <button class="btn btn--ghost copy-link" type="button" data-copy-link data-copied={news.copied} hidden>
+            <span data-copy-label>{news.copyLink}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.1-2.1a3 3 0 0 0-4.2-4.2l-.7.7M9.5 6.5a3 3 0 0 0-4.2 0L3.2 8.6a3 3 0 0 0 4.2 4.2l.7-.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          </button>
+          <span class="visually-hidden" role="status" data-copy-status></span>
+          <a class="link foot-email" href={`mailto:${site.footer.email}`}>{site.footer.email}</a>
+        </p>
+      </div>
     </article>
 
     {
@@ -140,8 +156,13 @@ const others = (await getNews(locale)).filter((other) => other.slug !== article.
     padding-block: 8rem var(--section-space);
   }
 
-  .article > .container {
+  .article .container {
     max-width: 60rem;
+  }
+
+  /* 0 → 1 over the first third of the scroll past the title and photo */
+  .article-top {
+    --open: min(1, calc(var(--progress, 0) / 0.35));
   }
 
   .back {
@@ -168,10 +189,31 @@ const others = (await getNews(locale)).filter((other) => other.slug !== article.
     max-width: 50ch;
   }
 
-  .article-image {
-    width: 100%;
-    border-radius: var(--radius);
+  /* The photo starts in the text column and opens to the full window as the
+     page scrolls (--open); with reduced motion it stays in the column. */
+  .article-band {
+    --edge: max(var(--gutter), (100% - 60rem) / 2 + var(--gutter));
+    padding-inline: calc(var(--edge) * (1 - var(--open)));
     margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .article-image {
+    display: block;
+    width: 100%;
+    height: clamp(14rem, 56vw, 44rem);
+    object-fit: cover;
+    border-radius: calc(var(--radius) * (1 - var(--open)));
+  }
+
+  @media print {
+    .article-band {
+      padding-inline: 0;
+    }
+
+    .article-image {
+      height: auto;
+      aspect-ratio: 3 / 2;
+    }
   }
 
   /* Wide screens: the contents list stays beside the text as you read. */
@@ -382,15 +424,50 @@ const others = (await getNews(locale)).filter((other) => other.slug !== article.
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
+    gap: 0.75rem 1rem;
     margin-top: clamp(4rem, 8vw, 6rem);
     padding-top: 2rem;
     border-top: 1px solid var(--line);
   }
+
+  .foot-email {
+    margin-left: auto;
+  }
+
+  .copy-link.is-copied {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: none;
+  }
 </style>
 
 <script>
+  // Copy link: puts the article's address on the clipboard and says so.
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+  if (copy && copyStatus && navigator.clipboard) {
+    const label = copy.querySelector<HTMLElement>('[data-copy-label]')!;
+    const idle = label.textContent!;
+    let timer = 0;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(location.href.split('#')[0]);
+      } catch {
+        return;
+      }
+      label.textContent = copy.dataset.copied!;
+      copyStatus.textContent = copy.dataset.copied!;
+      copy.classList.add('is-copied');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = idle;
+        copyStatus.textContent = '';
+        copy.classList.remove('is-copied');
+      }, 2200);
+    });
+    copy.hidden = false;
+  }
+
   // Mark the section being read in the contents list: the last heading that
   // has passed the upper third of the screen.
   const contents = document.querySelector<HTMLElement>('[data-contents]');

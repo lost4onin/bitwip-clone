@@ -5,5 +5,7 @@
   "back": "Back to the homepage",
   "readingTime": "{count} min read",
   "contents": "In this article",
-  "keepReading": "Keep *reading*."
+  "keepReading": "Keep *reading*.",
+  "copyLink": "Copy link",
+  "copied": "Link copied"
 }

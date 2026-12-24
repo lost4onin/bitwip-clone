@@ -5,5 +5,7 @@
   "back": "Retour à l'accueil",
   "readingTime": "{count} min de lecture",
   "contents": "Dans cet article",
-  "keepReading": "À lire *aussi*."
+  "keepReading": "À lire *aussi*.",
+  "copyLink": "Copier le lien",
+  "copied": "Lien copié"
 }
